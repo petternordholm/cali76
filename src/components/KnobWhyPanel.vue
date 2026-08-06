@@ -13,11 +13,11 @@ defineProps<{
 </script>
 
 <template>
-  <aside aria-label="Why it changes on your pedal">
-    <section
-      v-if="whys"
-      class="rounded-xl border border-white/10 bg-black/40 p-4"
-    >
+  <aside
+    v-if="whys"
+    aria-label="Why it changes on your pedal"
+  >
+    <section class="rounded-xl border border-white/10 bg-black/40 p-4">
       <h2 class="mb-4 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[#c8ccd2]">
         Why it changes on your pedal
       </h2>
@@ -39,11 +39,5 @@ defineProps<{
         </li>
       </ul>
     </section>
-    <p
-      v-else
-      class="rounded-xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-[#9aa0a8]"
-    >
-      Select a Factory Preset to see why each knob sits where it does.
-    </p>
   </aside>
 </template>
