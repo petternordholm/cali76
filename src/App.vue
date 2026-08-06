@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import Faceplate from '@/components/Faceplate.vue'
+import KnobWhyPanel from '@/components/KnobWhyPanel.vue'
 import PresetLibrary from '@/components/PresetLibrary.vue'
 import type { ClockPosition, KnobSettings, WorkingSet } from '@/domain/types'
+import { knobWhysForPreset } from '@/workspace/factoryKnobWhys'
 import { createPresetWorkspace } from '@/workspace/presetWorkspace'
 
 const workspace = createPresetWorkspace()
@@ -38,6 +40,8 @@ function updateKnob(knob: keyof KnobSettings, value: ClockPosition) {
   syncFromWorkspace()
 }
 
+const whys = computed(() => knobWhysForPreset(selectedId.value))
+
 const subtitle =
   'Browse Factory Presets, start a New Preset, and edit Clock Positions on the Faceplate.'
 </script>
@@ -54,7 +58,7 @@ const subtitle =
     </header>
 
     <main
-      class="mx-auto grid max-w-6xl gap-8 px-4 py-6 sm:px-8 lg:grid-cols-[minmax(16rem,22rem)_1fr] lg:items-start"
+      class="mx-auto grid max-w-7xl gap-8 px-4 py-6 sm:px-8 lg:grid-cols-[minmax(14rem,20rem)_minmax(18rem,26rem)_minmax(16rem,22rem)] lg:items-start"
     >
       <PresetLibrary
         class="lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)]"
@@ -63,11 +67,18 @@ const subtitle =
         @select="selectPreset"
         @new="startNewPreset"
       />
-      <Faceplate
+      <div class="flex flex-col items-center">
+        <Faceplate
+          :working-set="workingSet"
+          :unsaved="unsaved"
+          @update:name="updateName"
+          @update:knob="updateKnob"
+        />
+      </div>
+      <KnobWhyPanel
+        class="lg:sticky lg:top-6"
+        :whys="whys"
         :working-set="workingSet"
-        :unsaved="unsaved"
-        @update:name="updateName"
-        @update:knob="updateKnob"
       />
     </main>
   </div>
