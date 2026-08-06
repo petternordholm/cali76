@@ -2,19 +2,44 @@
 import { ref } from 'vue'
 import Faceplate from '@/components/Faceplate.vue'
 import PresetLibrary from '@/components/PresetLibrary.vue'
-import type { WorkingSet } from '@/domain/types'
+import type { ClockPosition, KnobSettings, WorkingSet } from '@/domain/types'
 import { createPresetWorkspace } from '@/workspace/presetWorkspace'
 
 const workspace = createPresetWorkspace()
 const presets = workspace.listPresets()
 const selectedId = ref<string | null>(null)
 const workingSet = ref<WorkingSet>(workspace.getWorkingSet())
+const unsaved = ref(workspace.isUnsaved())
+
+function syncFromWorkspace() {
+  workingSet.value = workspace.getWorkingSet()
+  unsaved.value = workspace.isUnsaved()
+}
 
 function selectPreset(id: string) {
   workspace.loadPreset(id)
   selectedId.value = id
-  workingSet.value = workspace.getWorkingSet()
+  syncFromWorkspace()
 }
+
+function startNewPreset() {
+  workspace.newPreset()
+  selectedId.value = null
+  syncFromWorkspace()
+}
+
+function updateName(name: string) {
+  workspace.setName(name)
+  syncFromWorkspace()
+}
+
+function updateKnob(knob: keyof KnobSettings, value: ClockPosition) {
+  workspace.setKnob(knob, value)
+  syncFromWorkspace()
+}
+
+const subtitle =
+  'Browse Factory Presets, start a New Preset, and edit Clock Positions on the Faceplate.'
 </script>
 
 <template>
@@ -24,7 +49,7 @@ function selectPreset(id: string) {
         Cali76 Compact Bass Presets
       </h1>
       <p class="mt-1 max-w-2xl text-sm text-[#9aa0a8]">
-        Browse Factory Presets and view their Clock Positions on the Faceplate.
+        {{ subtitle }}
       </p>
     </header>
 
@@ -36,8 +61,14 @@ function selectPreset(id: string) {
         :presets="presets"
         :selected-id="selectedId"
         @select="selectPreset"
+        @new="startNewPreset"
       />
-      <Faceplate :working-set="workingSet" />
+      <Faceplate
+        :working-set="workingSet"
+        :unsaved="unsaved"
+        @update:name="updateName"
+        @update:knob="updateKnob"
+      />
     </main>
   </div>
 </template>

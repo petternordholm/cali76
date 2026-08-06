@@ -8,18 +8,28 @@ defineProps<{
 
 const emit = defineEmits<{
   select: [id: string]
+  new: []
 }>()
 </script>
 
 <template>
   <section aria-label="Preset library" class="flex h-full flex-col">
-    <header class="mb-4">
-      <h2 class="text-lg font-semibold tracking-wide text-[#f0f2f4]">
-        Preset Library
-      </h2>
-      <p class="mt-1 text-sm text-[#9aa0a8]">
-        Factory Presets are read-only starting points.
-      </p>
+    <header class="mb-4 flex items-start justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-semibold tracking-wide text-[#f0f2f4]">
+          Preset Library
+        </h2>
+        <p class="mt-1 text-sm text-[#9aa0a8]">
+          Factory Presets are read-only starting points.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="shrink-0 rounded-md border border-white/20 bg-white/10 px-3 py-1.5 text-sm font-medium text-[#f0f2f4] transition hover:bg-white/15"
+        @click="emit('new')"
+      >
+        New
+      </button>
     </header>
 
     <ul class="flex flex-1 flex-col gap-2 overflow-auto" role="listbox">

@@ -1,4 +1,4 @@
-import type { Cali76Preset, KnobSettings, WorkingSet } from '@/domain/types'
+import type { Cali76Preset, ClockPosition, KnobSettings, WorkingSet } from '@/domain/types'
 import { FACTORY_PRESETS } from './factoryPresets'
 
 const DEFAULT_WORKING_SET: WorkingSet = {
@@ -31,15 +31,26 @@ function cloneWorkingSet(workingSet: WorkingSet): WorkingSet {
   }
 }
 
+function workingSetsEqual(a: WorkingSet, b: WorkingSet): boolean {
+  if (a.name !== b.name) return false
+  const keys = Object.keys(a.settings) as (keyof KnobSettings)[]
+  return keys.every((key) => a.settings[key] === b.settings[key])
+}
+
 export interface PresetWorkspace {
   listPresets(): Cali76Preset[]
   getWorkingSet(): WorkingSet
   loadPreset(id: string): void
+  newPreset(): void
+  setKnob(knob: keyof KnobSettings, value: ClockPosition): void
+  setName(name: string): void
+  isUnsaved(): boolean
 }
 
 export function createPresetWorkspace(): PresetWorkspace {
   const presets: Cali76Preset[] = FACTORY_PRESETS.map(clonePreset)
   let workingSet: WorkingSet = cloneWorkingSet(DEFAULT_WORKING_SET)
+  let loadedBaseline: WorkingSet | null = null
 
   return {
     listPresets() {
@@ -57,6 +68,30 @@ export function createPresetWorkspace(): PresetWorkspace {
         name: preset.name,
         settings: cloneSettings(preset.settings),
       }
+      loadedBaseline = cloneWorkingSet(workingSet)
+    },
+    newPreset() {
+      workingSet = cloneWorkingSet(DEFAULT_WORKING_SET)
+      loadedBaseline = null
+    },
+    setKnob(knob, value) {
+      workingSet = {
+        ...workingSet,
+        settings: {
+          ...workingSet.settings,
+          [knob]: value,
+        },
+      }
+    },
+    setName(name) {
+      workingSet = {
+        ...workingSet,
+        name,
+      }
+    },
+    isUnsaved() {
+      if (!loadedBaseline) return true
+      return !workingSetsEqual(workingSet, loadedBaseline)
     },
   }
 }

@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import {
   CLOCK_MAX,
   CLOCK_MAX_DEGREES,
   CLOCK_MIN,
   CLOCK_MIN_DEGREES,
   clockPositionToKnobDegrees,
+  degreesToClockPosition,
+  nudgeClockPosition,
 } from '@/domain/clockPosition'
 import type { ClockPosition } from '@/domain/types'
 
@@ -15,15 +17,93 @@ const props = defineProps<{
   showAttRelHints?: boolean
 }>()
 
+const emit = defineEmits<{
+  'update:value': [value: ClockPosition]
+}>()
+
+const knobEl = ref<HTMLElement | null>(null)
+const hovering = ref(false)
+const dragging = ref(false)
+const showOverlay = computed(() => hovering.value || dragging.value)
 const rotation = computed(() => clockPositionToKnobDegrees(props.value))
+
+const DRAG_PX_PER_STEP = 8
+let lastPointerY = 0
+let dragAccumPx = 0
+let dragMoved = false
+
+function pointerAngleDegrees(event: PointerEvent): number {
+  const el = knobEl.value
+  if (!el) return 0
+  const rect = el.getBoundingClientRect()
+  const dx = event.clientX - (rect.left + rect.width / 2)
+  const dy = event.clientY - (rect.top + rect.height / 2)
+  return (Math.atan2(dx, -dy) * 180) / Math.PI
+}
+
+function onPointerDown(event: PointerEvent) {
+  if (event.button !== 0) return
+  event.preventDefault()
+  dragging.value = true
+  dragMoved = false
+  dragAccumPx = 0
+  lastPointerY = event.clientY
+  knobEl.value?.setPointerCapture(event.pointerId)
+}
+
+function onPointerMove(event: PointerEvent) {
+  if (!dragging.value) return
+  const deltaY = lastPointerY - event.clientY
+  lastPointerY = event.clientY
+  dragAccumPx += deltaY
+  if (Math.abs(dragAccumPx) >= 3) dragMoved = true
+
+  let next = props.value
+  while (dragAccumPx >= DRAG_PX_PER_STEP) {
+    next = nudgeClockPosition(next, 1)
+    dragAccumPx -= DRAG_PX_PER_STEP
+  }
+  while (dragAccumPx <= -DRAG_PX_PER_STEP) {
+    next = nudgeClockPosition(next, -1)
+    dragAccumPx += DRAG_PX_PER_STEP
+  }
+  if (next !== props.value) {
+    emit('update:value', next)
+  }
+}
+
+function onPointerUp(event: PointerEvent) {
+  if (!dragging.value) return
+  if (!dragMoved) {
+    emit('update:value', degreesToClockPosition(pointerAngleDegrees(event)))
+  }
+  dragging.value = false
+  dragAccumPx = 0
+}
+
+function onWheel(event: WheelEvent) {
+  event.preventDefault()
+  const steps = event.deltaY < 0 ? 1 : -1
+  emit('update:value', nudgeClockPosition(props.value, steps))
+}
 </script>
 
 <template>
   <div class="flex w-full flex-col items-center">
     <div
-      class="pedal-knob relative aspect-square w-full rounded-full"
-      role="img"
-      :aria-label="`${label} at ${value}; range ${CLOCK_MIN} (min) to ${CLOCK_MAX} (max)`"
+      ref="knobEl"
+      class="pedal-knob relative aspect-square w-full cursor-ns-resize touch-none rounded-full select-none"
+      role="slider"
+      tabindex="0"
+      :aria-label="`${label}; range ${CLOCK_MIN} (min) to ${CLOCK_MAX} (max)`"
+      :aria-valuetext="value"
+      @pointerdown="onPointerDown"
+      @pointermove="onPointerMove"
+      @pointerup="onPointerUp"
+      @pointercancel="onPointerUp"
+      @pointerenter="hovering = true"
+      @pointerleave="hovering = false"
+      @wheel="onWheel"
     >
       <!-- Travel stops: min at 7:00, max at 5:00 -->
       <div
@@ -69,12 +149,21 @@ const rotation = computed(() => clockPositionToKnobDegrees(props.value))
         <!-- Indicator: black line ~25% of diameter, flush with outer rim -->
         <div
           class="knob-indicator absolute inset-0 z-10"
+          :class="{ 'knob-indicator--live': dragging }"
           :style="{ transform: `rotate(${rotation}deg)` }"
         >
           <div
             class="absolute left-1/2 top-0 h-[25%] w-[3px] -translate-x-1/2 bg-[#0a0a0a]"
           />
         </div>
+      </div>
+
+      <div
+        v-if="showOverlay"
+        class="pointer-events-none absolute -top-7 left-1/2 z-20 -translate-x-1/2 rounded bg-black/85 px-1.5 py-0.5 font-mono text-[0.65rem] tabular-nums text-white shadow-md"
+        aria-hidden="true"
+      >
+        {{ value }}
       </div>
     </div>
 
@@ -101,5 +190,9 @@ const rotation = computed(() => clockPositionToKnobDegrees(props.value))
 <style scoped>
 .knob-indicator {
   transition: transform 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.knob-indicator--live {
+  transition: none;
 }
 </style>

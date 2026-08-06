@@ -39,4 +39,63 @@ describe('Preset Workspace', () => {
       },
     })
   })
+
+  it('starts a New Preset with empty name and all knobs at 12:00', () => {
+    const workspace = createPresetWorkspace()
+    const jamerson = workspace.listPresets().find((p) => p.name === 'Jamerson Motown Classic')!
+    workspace.loadPreset(jamerson.id)
+
+    workspace.newPreset()
+
+    expect(workspace.getWorkingSet()).toEqual({
+      name: '',
+      settings: {
+        dry: '12:00',
+        out: '12:00',
+        inKnob: '12:00',
+        ratio: '12:00',
+        attRel: '12:00',
+        hpf: '12:00',
+      },
+    })
+  })
+
+  it('updates a Working Set knob Clock Position', () => {
+    const workspace = createPresetWorkspace()
+
+    workspace.setKnob('dry', '3:00')
+
+    expect(workspace.getWorkingSet().settings.dry).toBe('3:00')
+  })
+
+  it('updates the Working Set name', () => {
+    const workspace = createPresetWorkspace()
+
+    workspace.setName('My Slap Tone')
+
+    expect(workspace.getWorkingSet().name).toBe('My Slap Tone')
+  })
+
+  it('marks the Working Set unsaved after New or when it differs from the last loaded Preset', () => {
+    const workspace = createPresetWorkspace()
+    expect(workspace.isUnsaved()).toBe(true)
+
+    const jamerson = workspace.listPresets().find((p) => p.name === 'Jamerson Motown Classic')!
+    workspace.loadPreset(jamerson.id)
+    expect(workspace.isUnsaved()).toBe(false)
+
+    workspace.setKnob('dry', '3:00')
+    expect(workspace.isUnsaved()).toBe(true)
+
+    workspace.loadPreset(jamerson.id)
+    workspace.setName('Renamed')
+    expect(workspace.isUnsaved()).toBe(true)
+
+    workspace.loadPreset(jamerson.id)
+    workspace.setKnob('dry', '2:00')
+    expect(workspace.isUnsaved()).toBe(false)
+
+    workspace.newPreset()
+    expect(workspace.isUnsaved()).toBe(true)
+  })
 })

@@ -4,12 +4,12 @@
 
 **Blocked by:** 01 — Browse Factory Presets on the Faceplate
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
-- [ ] Each knob updates its Clock Position via vertical drag, scroll wheel, and click-to-clock
-- [ ] Clock overlay shows the precise position during hover/drag
-- [ ] New Preset resets Working Set to empty name and all knobs at 12:00
-- [ ] User can edit the Working Set name
-- [ ] Unsaved indicator appears when the Working Set differs from the last loaded Preset or after New
-- [ ] ATT/REL dual-mode behavior is explained in brief UI help
-- [ ] Preset Workspace tests cover Working Set edits and New Preset defaults
+- [x] Each knob updates its Clock Position via vertical drag, scroll wheel, and click-to-clock
+- [x] Clock overlay shows the precise position during hover/drag
+- [x] New Preset resets Working Set to empty name and all knobs at 12:00
+- [x] User can edit the Working Set name
+- [x] Unsaved indicator appears when the Working Set differs from the last loaded Preset or after New
+- [x] ATT/REL dual-mode behavior is explained in brief UI help
+- [x] Preset Workspace tests cover Working Set edits and New Preset defaults

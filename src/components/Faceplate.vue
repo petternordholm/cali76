@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import type { WorkingSet } from '@/domain/types'
+import type { ClockPosition, KnobSettings, WorkingSet } from '@/domain/types'
 import FaceplateKnob from './FaceplateKnob.vue'
 
 defineProps<{
   workingSet: WorkingSet
+  unsaved: boolean
+}>()
+
+const emit = defineEmits<{
+  'update:name': [name: string]
+  'update:knob': [knob: keyof KnobSettings, value: ClockPosition]
 }>()
 
 const meterMarks = [
@@ -22,19 +28,24 @@ const meterMarks = [
 
 <template>
   <div class="mx-auto flex w-full max-w-[24rem] flex-col items-center gap-4 sm:max-w-[26rem]">
-    <div class="w-full text-center">
-      <p
-        v-if="workingSet.name"
-        class="text-sm font-medium tracking-wide text-[#e8eaee]"
-      >
-        {{ workingSet.name }}
-      </p>
-      <p
-        v-else
-        class="text-sm italic text-[#9aa0a8]"
-      >
-        Untitled Working Set
-      </p>
+    <div class="flex w-full flex-col items-stretch gap-2">
+      <div class="flex items-center gap-2">
+        <label class="sr-only" for="working-set-name">Working Set name</label>
+        <input
+          id="working-set-name"
+          type="text"
+          class="min-w-0 flex-1 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-sm text-[#e8eaee] placeholder:text-[#7a8088] focus:border-[var(--cali-accent)] focus:outline-none"
+          :value="workingSet.name"
+          placeholder="Untitled Working Set"
+          @input="emit('update:name', ($event.target as HTMLInputElement).value)"
+        />
+        <span
+          v-if="unsaved"
+          class="shrink-0 rounded border border-amber-500/40 bg-amber-500/15 px-2 py-1 text-[0.65rem] font-semibold uppercase tracking-wider text-amber-200"
+        >
+          Unsaved
+        </span>
+      </div>
     </div>
 
     <section
@@ -61,16 +72,37 @@ const meterMarks = [
         class="rounded-md border border-[#c8ccd2]/55 bg-[#050505] px-1.5 pb-5 pt-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:px-2 sm:pb-6 sm:pt-5"
       >
         <div class="grid grid-cols-3 gap-x-0.5 gap-y-5 sm:gap-y-6">
-          <FaceplateKnob label="DRY" :value="workingSet.settings.dry" />
-          <FaceplateKnob label="OUT" :value="workingSet.settings.out" />
-          <FaceplateKnob label="IN" :value="workingSet.settings.inKnob" />
-          <FaceplateKnob label="RATIO" :value="workingSet.settings.ratio" />
+          <FaceplateKnob
+            label="DRY"
+            :value="workingSet.settings.dry"
+            @update:value="emit('update:knob', 'dry', $event)"
+          />
+          <FaceplateKnob
+            label="OUT"
+            :value="workingSet.settings.out"
+            @update:value="emit('update:knob', 'out', $event)"
+          />
+          <FaceplateKnob
+            label="IN"
+            :value="workingSet.settings.inKnob"
+            @update:value="emit('update:knob', 'inKnob', $event)"
+          />
+          <FaceplateKnob
+            label="RATIO"
+            :value="workingSet.settings.ratio"
+            @update:value="emit('update:knob', 'ratio', $event)"
+          />
           <FaceplateKnob
             label="ATT/REL"
             :value="workingSet.settings.attRel"
             show-att-rel-hints
+            @update:value="emit('update:knob', 'attRel', $event)"
           />
-          <FaceplateKnob label="HPF" :value="workingSet.settings.hpf" />
+          <FaceplateKnob
+            label="HPF"
+            :value="workingSet.settings.hpf"
+            @update:value="emit('update:knob', 'hpf', $event)"
+          />
         </div>
 
         <div class="mt-6 text-center">
@@ -186,6 +218,13 @@ const meterMarks = [
         </span>
       </div>
     </section>
+
+    <p class="max-w-sm text-center text-xs leading-relaxed text-[#9aa0a8]">
+      <span class="font-semibold text-[#c8ccd2]">ATT/REL:</span>
+      CCW (7:00–11:59) fast attack / slow release;
+      12:00 balanced;
+      CW (12:01–5:00) slow attack / fast release.
+    </p>
   </div>
 </template>
 
