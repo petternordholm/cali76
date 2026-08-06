@@ -14,10 +14,10 @@ const emit = defineEmits<{
 <template>
   <section aria-label="Preset library" class="flex h-full flex-col">
     <header class="mb-4">
-      <h2 class="text-lg font-semibold tracking-wide text-[#1a1c1e]">
+      <h2 class="text-lg font-semibold tracking-wide text-[#f0f2f4]">
         Preset Library
       </h2>
-      <p class="mt-1 text-sm text-[#4a4e54]">
+      <p class="mt-1 text-sm text-[#9aa0a8]">
         Factory Presets are read-only starting points.
       </p>
     </header>
@@ -34,29 +34,29 @@ const emit = defineEmits<{
           class="w-full rounded-lg border px-3 py-3 text-left transition"
           :class="
             preset.id === selectedId
-              ? 'border-[var(--cali-accent)] bg-white/70 shadow-sm'
-              : 'border-transparent bg-white/35 hover:bg-white/55'
+              ? 'border-[var(--cali-accent)] bg-white/10 shadow-sm'
+              : 'border-transparent bg-white/5 hover:bg-white/10'
           "
           @click="emit('select', preset.id)"
         >
           <div class="flex items-start justify-between gap-2">
-            <span class="font-medium text-[#1a1c1e]">{{ preset.name }}</span>
+            <span class="font-medium text-[#f0f2f4]">{{ preset.name }}</span>
             <span
               v-if="preset.origin === 'factory'"
-              class="shrink-0 text-[0.65rem] font-semibold uppercase tracking-wider text-[#5a6a60]"
+              class="shrink-0 text-[0.65rem] font-semibold uppercase tracking-wider text-[#9aa0a8]"
             >
               Factory
             </span>
           </div>
           <p
             v-if="preset.description"
-            class="mt-1 line-clamp-2 text-sm text-[#4a4e54]"
+            class="mt-1 line-clamp-2 text-sm text-[#9aa0a8]"
           >
             {{ preset.description }}
           </p>
           <p
             v-if="preset.category || preset.bassType"
-            class="mt-2 text-xs text-[#6a7068]"
+            class="mt-2 text-xs text-[#7a8088]"
           >
             <span v-if="preset.category">{{ preset.category }}</span>
             <span v-if="preset.category && preset.bassType"> · </span>

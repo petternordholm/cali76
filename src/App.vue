@@ -19,11 +19,11 @@ function selectPreset(id: string) {
 
 <template>
   <div class="min-h-screen">
-    <header class="border-b border-black/10 px-4 py-5 sm:px-8">
-      <h1 class="font-display text-2xl font-bold tracking-tight text-[#1a1c1e] sm:text-3xl">
+    <header class="border-b border-white/10 px-4 py-5 sm:px-8">
+      <h1 class="font-logo text-2xl font-black italic tracking-tight text-[#f0f2f4] sm:text-3xl">
         Cali76 Compact Bass Presets
       </h1>
-      <p class="mt-1 max-w-2xl text-sm text-[#4a4e54]">
+      <p class="mt-1 max-w-2xl text-sm text-[#9aa0a8]">
         Browse Factory Presets and view their Clock Positions on the Faceplate.
       </p>
     </header>

@@ -1,13 +1,16 @@
 @import 'tailwindcss';
 
 :root {
-  --cali-cream: #e8e0d0;
-  --cali-metal: #8a8f96;
-  --cali-metal-dark: #4a4e54;
-  --cali-face: #c4b8a0;
   --cali-ink: #1a1c1e;
-  --cali-accent: #2a5f4a;
-  --font-display: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --cali-panel: #0a0a0a;
+  --cali-metal-hi: #d8dce0;
+  --cali-metal: #b8bcc2;
+  --cali-metal-lo: #8e949c;
+  --cali-accent: #c45c3e;
+  --cali-jewel: #c8102e;
+  --cali-led: #d4a017;
+  --font-pedal: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-logo: 'Arial Black', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 html,
@@ -20,11 +23,16 @@ body {
   margin: 0;
   color: var(--cali-ink);
   background:
-    radial-gradient(ellipse at top, #f2ebe0 0%, transparent 55%),
-    linear-gradient(160deg, #d9d0c0 0%, #b8c0b4 45%, #9aa8a0 100%);
-  font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+    radial-gradient(ellipse at 70% 20%, #3a3e44 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 80%, #2a2e32 0%, transparent 45%),
+    linear-gradient(160deg, #1c1e22 0%, #2a2e34 40%, #181a1e 100%);
+  font-family: var(--font-pedal);
 }
 
-@utility font-display {
-  font-family: var(--font-display);
+@utility font-pedal {
+  font-family: var(--font-pedal);
+}
+
+@utility font-logo {
+  font-family: var(--font-logo);
 }

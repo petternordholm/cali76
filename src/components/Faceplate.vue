@@ -5,49 +5,228 @@ import FaceplateKnob from './FaceplateKnob.vue'
 defineProps<{
   workingSet: WorkingSet
 }>()
+
+const meterMarks = [
+  { label: '28', on: false },
+  { label: '', on: false },
+  { label: '', on: false },
+  { label: '17', on: false },
+  { label: '', on: false },
+  { label: '', on: false },
+  { label: '8', on: false },
+  { label: '', on: false },
+  { label: '', on: false },
+  { label: '1', on: false },
+] as const
 </script>
 
 <template>
-  <section
-    class="mx-auto w-full max-w-xl rounded-[1.25rem] border border-[#9a9080]/40 p-6 shadow-lg sm:p-8"
-    :style="{
-      background:
-        'linear-gradient(165deg, #d8cbb4 0%, #c4b49a 40%, #b5a68c 100%)',
-      boxShadow:
-        'inset 0 1px 0 rgba(255,255,255,0.35), 0 12px 28px rgba(40,36,28,0.28)',
-    }"
-    aria-label="Cali76 Compact Bass Faceplate"
-  >
-    <header class="mb-8 text-center">
-      <p
-        class="font-display text-3xl font-bold tracking-[0.18em] text-[#2c2822] sm:text-4xl"
-      >
-        CALI76
-      </p>
-      <p class="mt-1 text-xs font-semibold tracking-[0.35em] text-[#5a5248]">
-        COMPACT BASS
-      </p>
+  <div class="mx-auto flex w-full max-w-[24rem] flex-col items-center gap-4 sm:max-w-[26rem]">
+    <div class="w-full text-center">
       <p
         v-if="workingSet.name"
-        class="mt-4 text-sm font-medium text-[#2c2822]"
+        class="text-sm font-medium tracking-wide text-[#e8eaee]"
       >
         {{ workingSet.name }}
       </p>
       <p
         v-else
-        class="mt-4 text-sm italic text-[#6a6258]"
+        class="text-sm italic text-[#9aa0a8]"
       >
         Untitled Working Set
       </p>
-    </header>
-
-    <div class="grid grid-cols-3 gap-6 sm:gap-8">
-      <FaceplateKnob label="DRY" :value="workingSet.settings.dry" />
-      <FaceplateKnob label="OUT" :value="workingSet.settings.out" />
-      <FaceplateKnob label="IN" :value="workingSet.settings.inKnob" />
-      <FaceplateKnob label="RATIO" :value="workingSet.settings.ratio" />
-      <FaceplateKnob label="ATT/REL" :value="workingSet.settings.attRel" />
-      <FaceplateKnob label="HPF" :value="workingSet.settings.hpf" />
     </div>
-  </section>
+
+    <section
+      class="pedal-chassis relative w-full overflow-hidden rounded-[1.35rem] px-3 pb-7 pt-3 sm:px-4"
+      aria-label="Cali76 Compact Bass Faceplate"
+    >
+      <!-- Jack / power legend (decorative) -->
+      <div
+        class="mb-2 flex items-center justify-between px-1 text-[0.55rem] font-bold tracking-[0.18em] text-[#1a1c1e]/80"
+      >
+        <span>AMP</span>
+        <span class="flex items-center gap-1 tracking-[0.12em]">
+          9VDC
+          <span
+            class="inline-flex h-3 w-3 items-center justify-center rounded-full border border-[#1a1c1e]/70 text-[0.45rem] leading-none"
+            aria-hidden="true"
+          >−</span>
+        </span>
+        <span>INSTR</span>
+      </div>
+
+      <!-- Black control panel -->
+      <div
+        class="rounded-md border border-[#c8ccd2]/55 bg-[#050505] px-1.5 pb-5 pt-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:px-2 sm:pb-6 sm:pt-5"
+      >
+        <div class="grid grid-cols-3 gap-x-0.5 gap-y-5 sm:gap-y-6">
+          <FaceplateKnob label="DRY" :value="workingSet.settings.dry" />
+          <FaceplateKnob label="OUT" :value="workingSet.settings.out" />
+          <FaceplateKnob label="IN" :value="workingSet.settings.inKnob" />
+          <FaceplateKnob label="RATIO" :value="workingSet.settings.ratio" />
+          <FaceplateKnob
+            label="ATT/REL"
+            :value="workingSet.settings.attRel"
+            show-att-rel-hints
+          />
+          <FaceplateKnob label="HPF" :value="workingSet.settings.hpf" />
+        </div>
+
+        <div class="mt-6 text-center">
+          <p
+            class="font-logo text-[2rem] italic leading-none tracking-tight text-white sm:text-[2.35rem]"
+            style="font-style: italic; font-weight: 900"
+          >
+            Cali76
+          </p>
+          <div
+            class="mx-auto mt-2 inline-flex items-center rounded-full border border-white/90 px-3 py-0.5"
+          >
+            <span
+              class="text-[0.55rem] font-bold tracking-[0.22em] text-white sm:text-[0.6rem]"
+            >
+              BASS COMPRESSOR
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gain-reduction meter (decorative; no DSP in v1) -->
+      <div class="mt-5 px-1" aria-hidden="true">
+        <div class="flex items-end justify-between gap-1">
+          <div
+            v-for="(led, index) in meterMarks"
+            :key="index"
+            class="flex flex-1 flex-col items-center gap-1"
+          >
+            <span
+              class="block aspect-square w-full max-w-[0.85rem] rounded-full border border-[#6a5008]/40"
+              :style="{
+                background: led.on
+                  ? 'radial-gradient(circle at 35% 30%, #f0d060, #b8860b)'
+                  : 'radial-gradient(circle at 35% 30%, #6a6248, #3a3828)',
+                boxShadow: led.on
+                  ? '0 0 6px rgba(212,160,23,0.65)'
+                  : 'inset 0 1px 2px rgba(0,0,0,0.35)',
+              }"
+            />
+            <span
+              class="h-3 text-[0.5rem] font-semibold text-[#2a2c30]/80"
+            >{{ led.label }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jewel light -->
+      <div class="mt-3 flex justify-center" aria-hidden="true">
+        <div
+          class="h-7 w-7 rounded-full border border-[#4a1018]"
+          :style="{
+            background:
+              'radial-gradient(circle at 35% 30%, #ff6a6a 0%, #c8102e 45%, #5a0810 100%)',
+            boxShadow:
+              'inset 0 0 0 2px rgba(255,255,255,0.12), 0 0 10px rgba(200,16,46,0.45), 0 2px 4px rgba(0,0,0,0.4)',
+          }"
+        />
+      </div>
+
+      <!-- Origin Effects badge -->
+      <div class="mt-4 flex justify-center">
+        <div
+          class="rounded-full border border-[#2a2c30]/75 px-3 py-0.5"
+        >
+          <span
+            class="text-[0.55rem] font-bold tracking-[0.2em] text-[#1a1c1e]/85"
+          >
+            ORIGIN EFFECTS
+          </span>
+        </div>
+      </div>
+
+      <!-- Decorative footswitch (non-interactive; no bypass in v1) -->
+      <div class="mt-5 flex items-center justify-center gap-6" aria-hidden="true">
+        <span class="text-[0.55rem] font-bold tracking-[0.18em] text-[#1a1c1e]/70">
+          SER
+        </span>
+        <div
+          class="relative flex h-14 w-14 items-center justify-center rounded-full"
+          :style="{
+            background:
+              'radial-gradient(circle at 40% 35%, #d8dce0, #8e949c 55%, #5a6068)',
+            boxShadow:
+              '0 3px 6px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.5)',
+          }"
+        >
+          <div
+            class="absolute inset-0 rounded-full border-[3px] border-[#6a7078]"
+            style="
+              clip-path: polygon(
+                30% 2%,
+                70% 2%,
+                98% 30%,
+                98% 70%,
+                70% 98%,
+                30% 98%,
+                2% 70%,
+                2% 30%
+              );
+            "
+          />
+          <div
+            class="h-8 w-8 rounded-full"
+            :style="{
+              background: 'radial-gradient(circle at 40% 35%, #9aa0a8, #4a4e54)',
+              boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.45)',
+            }"
+          />
+        </div>
+        <span class="text-[0.55rem] font-bold tracking-[0.18em] text-[#1a1c1e]/70">
+          0001
+        </span>
+      </div>
+    </section>
+  </div>
 </template>
+
+<style scoped>
+.pedal-chassis {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(
+      180deg,
+      #dfe3e8 0%,
+      #c4c8ce 18%,
+      #aeb4bc 48%,
+      #9aa0a8 72%,
+      #8a9098 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.18),
+    0 18px 40px rgba(0, 0, 0, 0.45),
+    0 2px 0 rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(90, 96, 104, 0.55);
+}
+
+.pedal-chassis::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.12) 48%,
+    transparent 56%
+  );
+  opacity: 0.45;
+}
+</style>
