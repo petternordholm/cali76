@@ -62,7 +62,8 @@ const meterMarks = [
           <span
             class="inline-flex h-3 w-3 items-center justify-center rounded-full border border-[#1a1c1e]/70 text-[0.45rem] leading-none"
             aria-hidden="true"
-          >−</span>
+            >−</span
+          >
         </span>
         <span>INSTR</span>
       </div>
@@ -115,9 +116,7 @@ const meterMarks = [
           <div
             class="mx-auto mt-2 inline-flex items-center rounded-full border border-white/90 px-3 py-0.5"
           >
-            <span
-              class="text-[0.55rem] font-bold tracking-[0.22em] text-white sm:text-[0.6rem]"
-            >
+            <span class="text-[0.55rem] font-bold tracking-[0.22em] text-white sm:text-[0.6rem]">
               BASS COMPRESSOR
             </span>
           </div>
@@ -143,9 +142,7 @@ const meterMarks = [
                   : 'inset 0 1px 2px rgba(0,0,0,0.35)',
               }"
             />
-            <span
-              class="h-3 text-[0.5rem] font-semibold text-[#2a2c30]/80"
-            >{{ led.label }}</span>
+            <span class="h-3 text-[0.5rem] font-semibold text-[#2a2c30]/80">{{ led.label }}</span>
           </div>
         </div>
       </div>
@@ -155,8 +152,7 @@ const meterMarks = [
         <div
           class="h-7 w-7 rounded-full border border-[#4a1018]"
           :style="{
-            background:
-              'radial-gradient(circle at 35% 30%, #ff6a6a 0%, #c8102e 45%, #5a0810 100%)',
+            background: 'radial-gradient(circle at 35% 30%, #ff6a6a 0%, #c8102e 45%, #5a0810 100%)',
             boxShadow:
               'inset 0 0 0 2px rgba(255,255,255,0.12), 0 0 10px rgba(200,16,46,0.45), 0 2px 4px rgba(0,0,0,0.4)',
           }"
@@ -165,12 +161,8 @@ const meterMarks = [
 
       <!-- Origin Effects badge -->
       <div class="mt-4 flex justify-center">
-        <div
-          class="rounded-full border border-[#2a2c30]/75 px-3 py-0.5"
-        >
-          <span
-            class="text-[0.55rem] font-bold tracking-[0.2em] text-[#1a1c1e]/85"
-          >
+        <div class="rounded-full border border-[#2a2c30]/75 px-3 py-0.5">
+          <span class="text-[0.55rem] font-bold tracking-[0.2em] text-[#1a1c1e]/85">
             ORIGIN EFFECTS
           </span>
         </div>
@@ -178,16 +170,12 @@ const meterMarks = [
 
       <!-- Decorative footswitch (non-interactive; no bypass in v1) -->
       <div class="mt-5 flex items-center justify-center gap-6" aria-hidden="true">
-        <span class="text-[0.55rem] font-bold tracking-[0.18em] text-[#1a1c1e]/70">
-          SER
-        </span>
+        <span class="text-[0.55rem] font-bold tracking-[0.18em] text-[#1a1c1e]/70"> SER </span>
         <div
           class="relative flex h-14 w-14 items-center justify-center rounded-full"
           :style="{
-            background:
-              'radial-gradient(circle at 40% 35%, #d8dce0, #8e949c 55%, #5a6068)',
-            boxShadow:
-              '0 3px 6px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.5)',
+            background: 'radial-gradient(circle at 40% 35%, #d8dce0, #8e949c 55%, #5a6068)',
+            boxShadow: '0 3px 6px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.5)',
           }"
         >
           <div
@@ -213,17 +201,14 @@ const meterMarks = [
             }"
           />
         </div>
-        <span class="text-[0.55rem] font-bold tracking-[0.18em] text-[#1a1c1e]/70">
-          0001
-        </span>
+        <span class="text-[0.55rem] font-bold tracking-[0.18em] text-[#1a1c1e]/70"> 0001 </span>
       </div>
     </section>
 
     <p class="max-w-sm text-center text-xs leading-relaxed text-[#9aa0a8]">
       <span class="font-semibold text-[#c8ccd2]">ATT/REL:</span>
-      CCW (7:00–11:59) fast attack / slow release;
-      12:00 balanced;
-      CW (12:01–5:00) slow attack / fast release.
+      CCW (7:00–11:59) fast attack / slow release; 12:00 balanced; CW (12:01–5:00) slow attack /
+      fast release.
     </p>
   </div>
 </template>
@@ -238,14 +223,7 @@ const meterMarks = [
       transparent 1px,
       transparent 3px
     ),
-    linear-gradient(
-      180deg,
-      #dfe3e8 0%,
-      #c4c8ce 18%,
-      #aeb4bc 48%,
-      #9aa0a8 72%,
-      #8a9098 100%
-    );
+    linear-gradient(180deg, #dfe3e8 0%, #c4c8ce 18%, #aeb4bc 48%, #9aa0a8 72%, #8a9098 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
     inset 0 -2px 4px rgba(0, 0, 0, 0.18),

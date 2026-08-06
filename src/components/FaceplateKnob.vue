@@ -106,10 +106,7 @@ function onWheel(event: WheelEvent) {
       @wheel="onWheel"
     >
       <!-- Travel stops: min at 7:00, max at 5:00 -->
-      <div
-        class="pointer-events-none absolute inset-[-8%] z-0"
-        aria-hidden="true"
-      >
+      <div class="pointer-events-none absolute inset-[-8%] z-0" aria-hidden="true">
         <div
           class="absolute bottom-1/2 left-1/2 h-[50%] w-0 origin-bottom"
           :style="{ transform: `translateX(-50%) rotate(${CLOCK_MIN_DEGREES}deg)` }"
@@ -142,8 +139,7 @@ function onWheel(event: WheelEvent) {
         <div
           class="absolute inset-[8%] rounded-full"
           :style="{
-            background:
-              'radial-gradient(circle at 32% 28%, #f4f6f8 0%, #b8bec6 42%, #6a7078 100%)',
+            background: 'radial-gradient(circle at 32% 28%, #f4f6f8 0%, #b8bec6 42%, #6a7078 100%)',
           }"
         />
         <!-- Indicator: black line ~25% of diameter, flush with outer rim -->
@@ -152,9 +148,7 @@ function onWheel(event: WheelEvent) {
           :class="{ 'knob-indicator--live': dragging }"
           :style="{ transform: `rotate(${rotation}deg)` }"
         >
-          <div
-            class="absolute left-1/2 top-0 h-[25%] w-[3px] -translate-x-1/2 bg-[#0a0a0a]"
-          />
+          <div class="absolute left-1/2 top-0 h-[25%] w-[3px] -translate-x-1/2 bg-[#0a0a0a]" />
         </div>
       </div>
 
@@ -168,9 +162,7 @@ function onWheel(event: WheelEvent) {
     </div>
 
     <div class="mt-2 flex flex-col items-center text-center">
-      <span
-        class="text-[0.62rem] font-bold tracking-[0.14em] text-white sm:text-[0.7rem]"
-      >
+      <span class="text-[0.62rem] font-bold tracking-[0.14em] text-white sm:text-[0.7rem]">
         {{ label }}
       </span>
       <div

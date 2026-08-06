@@ -66,24 +66,24 @@ Saving a Working Set with a non-empty name creates or updates a **User Preset**.
 ## 3. Preset model
 
 ```ts
-export type ClockPosition = string; // e.g. "7:00" … "12:00" … "5:00"
+export type ClockPosition = string // e.g. "7:00" … "12:00" … "5:00"
 
 export interface Cali76Preset {
-  id: string;
-  name: string;
-  category?: 'Motown/Vintage' | 'Slap/Funk' | 'Modern/Rock' | 'Fingerstyle' | 'Experimental';
-  bassType?: 'P-Bass (Flats)' | 'StingRay (Rounds)' | 'Jazz Bass' | 'Active/5-String' | 'Any';
-  description?: string;
+  id: string
+  name: string
+  category?: 'Motown/Vintage' | 'Slap/Funk' | 'Modern/Rock' | 'Fingerstyle' | 'Experimental'
+  bassType?: 'P-Bass (Flats)' | 'StingRay (Rounds)' | 'Jazz Bass' | 'Active/5-String' | 'Any'
+  description?: string
   settings: {
-    dry: ClockPosition;
-    out: ClockPosition;
-    inKnob: ClockPosition;
-    ratio: ClockPosition;
-    attRel: ClockPosition;
-    hpf: ClockPosition;
-  };
-  eqTips?: string;
-  origin: 'factory' | 'user';
+    dry: ClockPosition
+    out: ClockPosition
+    inKnob: ClockPosition
+    ratio: ClockPosition
+    attRel: ClockPosition
+    hpf: ClockPosition
+  }
+  eqTips?: string
+  origin: 'factory' | 'user'
 }
 ```
 
@@ -99,14 +99,14 @@ export interface Cali76Preset {
 
 Ship these six as read-only. Clock values are educational starting points for sharing (not official Origin factory programs):
 
-| Name | Category | Bass type | dry | out | in | ratio | att/rel | hpf |
-|------|----------|-----------|-----|-----|-----|-------|---------|-----|
-| Jamerson Motown Classic | Motown/Vintage | P-Bass (Flats) | 2:00 | 12:00 | 1:00 | 10:00 | 9:00 | 10:00 |
-| Thunder Thumbs Slap | Slap/Funk | StingRay (Rounds) | 10:00 | 1:00 | 2:00 | 2:00 | 3:00 | 2:00 |
-| Jaco Bridge-Pickup Growl | Fingerstyle | Jazz Bass | 11:00 | 12:00 | 1:00 | 12:00 | 1:00 | 12:00 |
-| Modern High-Gain Rock Pick | Modern/Rock | Any | 9:00 | 1:00 | 3:00 | 3:00 | 2:00 | 1:00 |
-| Reggae / Dub Deep Sub | Motown/Vintage | P-Bass (Flats) | 1:00 | 11:00 | 12:00 | 10:00 | 10:00 | 9:00 |
-| Studio Clean Leveling | Fingerstyle | Any | 12:00 | 12:00 | 12:00 | 11:00 | 12:00 | 11:00 |
+| Name                       | Category       | Bass type         | dry   | out   | in    | ratio | att/rel | hpf   |
+| -------------------------- | -------------- | ----------------- | ----- | ----- | ----- | ----- | ------- | ----- |
+| Jamerson Motown Classic    | Motown/Vintage | P-Bass (Flats)    | 2:00  | 12:00 | 1:00  | 10:00 | 9:00    | 10:00 |
+| Thunder Thumbs Slap        | Slap/Funk      | StingRay (Rounds) | 10:00 | 1:00  | 2:00  | 2:00  | 3:00    | 2:00  |
+| Jaco Bridge-Pickup Growl   | Fingerstyle    | Jazz Bass         | 11:00 | 12:00 | 1:00  | 12:00 | 1:00    | 12:00 |
+| Modern High-Gain Rock Pick | Modern/Rock    | Any               | 9:00  | 1:00  | 3:00  | 3:00  | 2:00    | 1:00  |
+| Reggae / Dub Deep Sub      | Motown/Vintage | P-Bass (Flats)    | 1:00  | 11:00 | 12:00 | 10:00 | 10:00   | 9:00  |
+| Studio Clean Leveling      | Fingerstyle    | Any               | 12:00 | 12:00 | 12:00 | 11:00 | 12:00   | 11:00 |
 
 Each should include a short `description` (and optional `eqTips`) in seed data.
 
