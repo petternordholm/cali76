@@ -1,0 +1,30 @@
+@import 'tailwindcss';
+
+:root {
+  --cali-cream: #e8e0d0;
+  --cali-metal: #8a8f96;
+  --cali-metal-dark: #4a4e54;
+  --cali-face: #c4b8a0;
+  --cali-ink: #1a1c1e;
+  --cali-accent: #2a5f4a;
+  --font-display: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--cali-ink);
+  background:
+    radial-gradient(ellipse at top, #f2ebe0 0%, transparent 55%),
+    linear-gradient(160deg, #d9d0c0 0%, #b8c0b4 45%, #9aa8a0 100%);
+  font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+}

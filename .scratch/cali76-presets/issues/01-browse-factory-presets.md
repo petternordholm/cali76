@@ -4,12 +4,12 @@
 
 **Blocked by:** None — can start immediately
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
-- [ ] Vite + Vue 3 + TypeScript + Tailwind SPA boots locally
-- [ ] Six Factory Presets appear in the library with names from the product spec
-- [ ] Selecting a Factory Preset loads its name and six Clock Positions onto the Faceplate
-- [ ] Faceplate knob order matches DRY, OUT, IN / RATIO, ATT/REL, HPF
-- [ ] Desktop split view and mobile stacked layout work
-- [ ] Factory Presets are visibly read-only (no delete/edit of factory entries)
-- [ ] Preset Workspace tests cover factory seed presence and load into Working Set
+- [x] Vite + Vue 3 + TypeScript + Tailwind SPA boots locally
+- [x] Six Factory Presets appear in the library with names from the product spec
+- [x] Selecting a Factory Preset loads its name and six Clock Positions onto the Faceplate
+- [x] Faceplate knob order matches DRY, OUT, IN / RATIO, ATT/REL, HPF
+- [x] Desktop split view and mobile stacked layout work
+- [x] Factory Presets are visibly read-only (no delete/edit of factory entries)
+- [x] Preset Workspace tests cover factory seed presence and load into Working Set
