@@ -59,8 +59,7 @@ function formatClockPosition(degrees: number): ClockPosition {
 export function degreesToClockPosition(degrees: number): ClockPosition {
   const normalized = normalizeDegrees(degrees)
   const travel = clampTravel((normalized - CLOCK_MIN_DEGREES + 360) % 360)
-  const snappedTravel =
-    Math.round(travel / CLOCK_STEP_DEGREES) * CLOCK_STEP_DEGREES
+  const snappedTravel = Math.round(travel / CLOCK_STEP_DEGREES) * CLOCK_STEP_DEGREES
   const clampedTravel = Math.min(Math.max(snappedTravel, 0), CLOCK_TRAVEL_DEGREES)
   return formatClockPosition(CLOCK_MIN_DEGREES + clampedTravel)
 }
@@ -71,11 +70,7 @@ export function nudgeClockPosition(clock: ClockPosition, steps: number): ClockPo
     (clockPositionToDegrees(clock) - CLOCK_MIN_DEGREES + 360) % 360,
     CLOCK_TRAVEL_DEGREES,
   )
-  const snapped =
-    Math.round(currentTravel / CLOCK_STEP_DEGREES) * CLOCK_STEP_DEGREES
-  const next = Math.min(
-    Math.max(snapped + steps * CLOCK_STEP_DEGREES, 0),
-    CLOCK_TRAVEL_DEGREES,
-  )
+  const snapped = Math.round(currentTravel / CLOCK_STEP_DEGREES) * CLOCK_STEP_DEGREES
+  const next = Math.min(Math.max(snapped + steps * CLOCK_STEP_DEGREES, 0), CLOCK_TRAVEL_DEGREES)
   return formatClockPosition(CLOCK_MIN_DEGREES + next)
 }

@@ -13,14 +13,7 @@ export const KNOB_LABELS: Record<KnobKey, string> = {
   hpf: 'HPF',
 }
 
-export const KNOB_ORDER: KnobKey[] = [
-  'dry',
-  'out',
-  'inKnob',
-  'ratio',
-  'attRel',
-  'hpf',
-]
+export const KNOB_ORDER: KnobKey[] = ['dry', 'out', 'inKnob', 'ratio', 'attRel', 'hpf']
 
 /** Per-preset, per-knob educational copy: why that Clock Position sits there on your pedal. */
 export const FACTORY_KNOB_WHYS: Record<string, KnobWhyMap> = {

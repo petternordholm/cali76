@@ -1,18 +1,10 @@
 export type ClockPosition = string
 
 export type PresetCategory =
-  | 'Motown/Vintage'
-  | 'Slap/Funk'
-  | 'Modern/Rock'
-  | 'Fingerstyle'
-  | 'Experimental'
+  'Motown/Vintage' | 'Slap/Funk' | 'Modern/Rock' | 'Fingerstyle' | 'Experimental'
 
 export type BassType =
-  | 'P-Bass (Flats)'
-  | 'StingRay (Rounds)'
-  | 'Jazz Bass'
-  | 'Active/5-String'
-  | 'Any'
+  'P-Bass (Flats)' | 'StingRay (Rounds)' | 'Jazz Bass' | 'Active/5-String' | 'Any'
 
 export interface KnobSettings {
   dry: ClockPosition

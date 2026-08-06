@@ -75,11 +75,7 @@ const subtitle =
           @update:knob="updateKnob"
         />
       </div>
-      <KnobWhyPanel
-        class="lg:sticky lg:top-6"
-        :whys="whys"
-        :working-set="workingSet"
-      />
+      <KnobWhyPanel class="lg:sticky lg:top-6" :whys="whys" :working-set="workingSet" />
     </main>
   </div>
 </template>

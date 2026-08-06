@@ -29,9 +29,9 @@ Scope: Browser Web Audio API `DynamicsCompressorNode` limitations relevant to si
 
 ## 2. Attack / release ranges (`DynamicsCompressorNode`)
 
-| Parameter | Min | Max | Default | Definition |
-|-----------|-----|-----|---------|------------|
-| `attack` | `0` s | `1` s | `0.003` s (3 ms) | Time (seconds) to **reduce** the gain by **10 dB** |
+| Parameter | Min   | Max   | Default           | Definition                                           |
+| --------- | ----- | ----- | ----------------- | ---------------------------------------------------- |
+| `attack`  | `0` s | `1` s | `0.003` s (3 ms)  | Time (seconds) to **reduce** the gain by **10 dB**   |
 | `release` | `0` s | `1` s | `0.25` s (250 ms) | Time (seconds) to **increase** the gain by **10 dB** |
 
 Sources:
@@ -92,20 +92,20 @@ Source: [Web Audio API § AudioParam automationRate constraints](https://webaudi
 
 ### Quantitative timing mismatch (same units)
 
-| Timing | DynamicsCompressorNode | Classic 1176 (UA) |
-|--------|------------------------|-------------------|
-| Fastest attack (param) | `0` s, defined as **10 dB gain change** time | **20 µs** “time to respond / begin GR” |
-| Slowest attack | **1 s** (10 dB) | **800 µs** |
-| Fastest release | `0` s (10 dB) | **50 ms** |
-| Slowest release | **1 s** (10 dB) | **1100 ms** |
-| Look-ahead | Fixed **6 ms** | Not specified as a digital look-ahead in UA manuals (analog FET peak limiter) |
+| Timing                 | DynamicsCompressorNode                       | Classic 1176 (UA)                                                             |
+| ---------------------- | -------------------------------------------- | ----------------------------------------------------------------------------- |
+| Fastest attack (param) | `0` s, defined as **10 dB gain change** time | **20 µs** “time to respond / begin GR”                                        |
+| Slowest attack         | **1 s** (10 dB)                              | **800 µs**                                                                    |
+| Fastest release        | `0` s (10 dB)                                | **50 ms**                                                                     |
+| Slowest release        | **1 s** (10 dB)                              | **1100 ms**                                                                   |
+| Look-ahead             | Fixed **6 ms**                               | Not specified as a digital look-ahead in UA manuals (analog FET peak limiter) |
 
 Sources: Web Audio API + UA 1176LN manual (cited above).
 
 ## Related parameter ranges (context)
 
-| Param | Range | Default | Source |
-|-------|-------|---------|--------|
-| `threshold` | −100 … 0 dB | −24 | MDN / Web Audio API |
-| `knee` | 0 … 40 dB | 30 | MDN / Web Audio API |
-| `ratio` | 1 … 20 | 12 | MDN / Web Audio API |
+| Param       | Range       | Default | Source              |
+| ----------- | ----------- | ------- | ------------------- |
+| `threshold` | −100 … 0 dB | −24     | MDN / Web Audio API |
+| `knee`      | 0 … 40 dB   | 30      | MDN / Web Audio API |
+| `ratio`     | 1 … 20      | 12      | MDN / Web Audio API |
