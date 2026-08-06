@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { FACTORY_PRESETS } from './factoryPresets'
-import { knobWhysForPreset } from './factoryKnobWhys'
-
-const KNOB_KEYS = ['dry', 'out', 'inKnob', 'ratio', 'attRel', 'hpf'] as const
+import { KNOB_ORDER, knobWhysForPreset } from './factoryKnobWhys'
 
 describe('knobWhysForPreset', () => {
   it('returns six non-empty why strings for every Factory Preset', () => {
     for (const preset of FACTORY_PRESETS) {
       const whys = knobWhysForPreset(preset.id)
       expect(whys).not.toBeNull()
-      for (const key of KNOB_KEYS) {
+      for (const key of KNOB_ORDER) {
         expect(whys![key].length).toBeGreaterThan(0)
       }
     }
