@@ -15,8 +15,8 @@ Domain language: see [`CONTEXT.md`](./CONTEXT.md).
 
 ### Layout
 
-- **Desktop:** Split view — Preset library + Faceplate always visible
-- **Mobile:** Stacked — library and Faceplate as separate views/sections
+- **Desktop:** Split view — Preset library + Faceplate + Why always visible
+- **Mobile:** Pedal-first — large Faceplate with preset browsing under it (← / → carousel); Why omitted; New/Save in a bottom strip (Save only when creating or there is something to save)
 
 ### Faceplate
 
