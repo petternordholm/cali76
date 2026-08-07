@@ -1,9 +1,18 @@
 <script setup lang="ts">
-import type { ClockPosition, KnobSettings, WorkingSet } from '@/domain/types'
+import type {
+  BassType,
+  CatalogMetadata,
+  ClockPosition,
+  KnobSettings,
+  PresetCategory,
+  WorkingSet,
+} from '@/domain/types'
+import { BASS_TYPES, PRESET_CATEGORIES } from '@/domain/types'
 import FaceplateKnob from './FaceplateKnob.vue'
 
 defineProps<{
   workingSet: WorkingSet
+  catalogMetadata: CatalogMetadata
   unsaved: boolean
   canSave: boolean
 }>()
@@ -11,8 +20,38 @@ defineProps<{
 const emit = defineEmits<{
   'update:name': [name: string]
   'update:knob': [knob: keyof KnobSettings, value: ClockPosition]
+  'update:catalog-metadata': [metadata: CatalogMetadata]
   save: []
 }>()
+
+function emitMetadata(
+  current: CatalogMetadata,
+  patch: {
+    category?: PresetCategory | ''
+    bassType?: BassType | ''
+    description?: string
+    eqTips?: string
+  },
+) {
+  const next: CatalogMetadata = { ...current }
+  if ('category' in patch) {
+    if (patch.category) next.category = patch.category
+    else delete next.category
+  }
+  if ('bassType' in patch) {
+    if (patch.bassType) next.bassType = patch.bassType
+    else delete next.bassType
+  }
+  if ('description' in patch) {
+    if (patch.description) next.description = patch.description
+    else delete next.description
+  }
+  if ('eqTips' in patch) {
+    if (patch.eqTips) next.eqTips = patch.eqTips
+    else delete next.eqTips
+  }
+  emit('update:catalog-metadata', next)
+}
 
 const meterMarks = [
   { label: '28', on: false },
@@ -62,6 +101,75 @@ const meterMarks = [
       >
         Save Preset
       </button>
+      <details class="rounded-md border border-white/10 bg-white/5 px-3 py-2">
+        <summary
+          class="cursor-pointer text-xs font-semibold uppercase tracking-wider text-[#9aa0a8]"
+        >
+          Catalog metadata (optional)
+        </summary>
+        <div class="mt-3 grid gap-2 sm:grid-cols-2">
+          <label class="flex flex-col gap-1 text-xs text-[#9aa0a8]">
+            Category
+            <select
+              class="rounded-md border border-white/15 bg-black/30 px-2 py-1.5 text-sm text-[#e8eaee]"
+              :value="catalogMetadata.category ?? ''"
+              @change="
+                emitMetadata(catalogMetadata, {
+                  category: ($event.target as HTMLSelectElement).value as PresetCategory | '',
+                })
+              "
+            >
+              <option value="">None</option>
+              <option v-for="category in PRESET_CATEGORIES" :key="category" :value="category">
+                {{ category }}
+              </option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1 text-xs text-[#9aa0a8]">
+            Bass type
+            <select
+              class="rounded-md border border-white/15 bg-black/30 px-2 py-1.5 text-sm text-[#e8eaee]"
+              :value="catalogMetadata.bassType ?? ''"
+              @change="
+                emitMetadata(catalogMetadata, {
+                  bassType: ($event.target as HTMLSelectElement).value as BassType | '',
+                })
+              "
+            >
+              <option value="">None</option>
+              <option v-for="bassType in BASS_TYPES" :key="bassType" :value="bassType">
+                {{ bassType }}
+              </option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1 text-xs text-[#9aa0a8] sm:col-span-2">
+            Description
+            <textarea
+              rows="2"
+              class="rounded-md border border-white/15 bg-black/30 px-2 py-1.5 text-sm text-[#e8eaee]"
+              :value="catalogMetadata.description ?? ''"
+              @input="
+                emitMetadata(catalogMetadata, {
+                  description: ($event.target as HTMLTextAreaElement).value,
+                })
+              "
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs text-[#9aa0a8] sm:col-span-2">
+            EQ tips
+            <textarea
+              rows="2"
+              class="rounded-md border border-white/15 bg-black/30 px-2 py-1.5 text-sm text-[#e8eaee]"
+              :value="catalogMetadata.eqTips ?? ''"
+              @input="
+                emitMetadata(catalogMetadata, {
+                  eqTips: ($event.target as HTMLTextAreaElement).value,
+                })
+              "
+            />
+          </label>
+        </div>
+      </details>
     </div>
 
     <section

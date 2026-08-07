@@ -101,10 +101,89 @@ describe('Preset Workspace', () => {
   })
 })
 
+describe('Preset Workspace — catalog metadata', () => {
+  it('saves optional metadata with a new User Preset', () => {
+    const port = inMemoryPort()
+    const workspace = createPresetWorkspace(port)
+    workspace.setName('Meta Tone')
+    workspace.setCatalogMetadata({
+      category: 'Slap/Funk',
+      bassType: 'Jazz Bass',
+      description: 'Punchy slap',
+      eqTips: 'Cut 200Hz',
+    })
+
+    const id = workspace.saveWorkingSet()
+
+    const saved = workspace.listPresets().find((p) => p.id === id)!
+    expect(saved.category).toBe('Slap/Funk')
+    expect(saved.bassType).toBe('Jazz Bass')
+    expect(saved.description).toBe('Punchy slap')
+    expect(saved.eqTips).toBe('Cut 200Hz')
+    expect(port.load().find((p) => p.id === id)?.description).toBe('Punchy slap')
+  })
+
+  it('loads catalog metadata into the draft when loading a Preset', () => {
+    const workspace = createPresetWorkspace()
+    const jamerson = workspace.listPresets().find((p) => p.name === 'Jamerson Motown Classic')!
+
+    workspace.loadPreset(jamerson.id)
+
+    expect(workspace.getCatalogMetadata()).toEqual({
+      category: jamerson.category,
+      bassType: jamerson.bassType,
+      description: jamerson.description,
+      eqTips: jamerson.eqTips,
+    })
+  })
+
+  it('preserves factory metadata when saving a Factory-loaded Working Set as a User Preset', () => {
+    const workspace = createPresetWorkspace()
+    const jamerson = workspace.listPresets().find((p) => p.name === 'Jamerson Motown Classic')!
+    workspace.loadPreset(jamerson.id)
+
+    const id = workspace.saveWorkingSet()
+    const saved = workspace.listPresets().find((p) => p.id === id)!
+
+    expect(saved.origin).toBe('user')
+    expect(saved.category).toBe(jamerson.category)
+    expect(saved.bassType).toBe(jamerson.bassType)
+    expect(saved.description).toBe(jamerson.description)
+  })
+
+  it('clears catalog metadata on New', () => {
+    const workspace = createPresetWorkspace()
+    const jamerson = workspace.listPresets().find((p) => p.name === 'Jamerson Motown Classic')!
+    workspace.loadPreset(jamerson.id)
+
+    workspace.newPreset()
+
+    expect(workspace.getCatalogMetadata()).toEqual({})
+  })
+
+  it('marks unsaved when catalog metadata changes', () => {
+    const workspace = createPresetWorkspace()
+    workspace.setName('Meta Tone')
+    workspace.saveWorkingSet()
+    expect(workspace.isUnsaved()).toBe(false)
+
+    workspace.setCatalogMetadata({ description: 'Changed' })
+
+    expect(workspace.isUnsaved()).toBe(true)
+  })
+})
+
 describe('Preset Workspace — canSave', () => {
   it('is false when the Working Set name is empty', () => {
     const workspace = createPresetWorkspace()
     workspace.newPreset()
+
+    expect(workspace.canSave()).toBe(false)
+  })
+
+  it('is false when the Working Set name is only whitespace', () => {
+    const workspace = createPresetWorkspace()
+    workspace.setName('   ')
 
     expect(workspace.canSave()).toBe(false)
   })
@@ -123,11 +202,12 @@ describe('Preset Workspace — saveWorkingSet', () => {
     workspace.setName('My Slap Tone')
     workspace.setKnob('dry', '3:00')
 
-    workspace.saveWorkingSet()
+    const savedId = workspace.saveWorkingSet()
 
     const presets = workspace.listPresets()
-    const saved = presets.find((p) => p.name === 'My Slap Tone')
+    const saved = presets.find((p) => p.id === savedId)
     expect(saved).toBeDefined()
+    expect(saved!.name).toBe('My Slap Tone')
     expect(saved!.origin).toBe('user')
     expect(saved!.settings.dry).toBe('3:00')
   })
@@ -149,10 +229,11 @@ describe('Preset Workspace — saveWorkingSet', () => {
     const saved = workspace.listPresets().find((p) => p.name === 'My Tone')!
     workspace.loadPreset(saved.id)
     workspace.setKnob('dry', '3:00')
-    workspace.saveWorkingSet()
+    const updatedId = workspace.saveWorkingSet()
 
     const presets = workspace.listPresets()
     const updated = presets.filter((p) => p.name === 'My Tone')
+    expect(updatedId).toBe(saved.id)
     expect(updated).toHaveLength(1)
     expect(updated[0].settings.dry).toBe('3:00')
   })
@@ -162,6 +243,19 @@ describe('Preset Workspace — saveWorkingSet', () => {
     workspace.newPreset()
 
     expect(() => workspace.saveWorkingSet()).toThrow()
+  })
+
+  it('creates a new User Preset after the loaded User Preset was deleted', () => {
+    const workspace = createPresetWorkspace()
+    workspace.setName('Orphan Me')
+    const originalId = workspace.saveWorkingSet()
+
+    workspace.deletePreset(originalId)
+    workspace.setKnob('dry', '3:00')
+    const newId = workspace.saveWorkingSet()
+
+    expect(newId).not.toBe(originalId)
+    expect(workspace.listPresets().find((p) => p.id === newId)?.settings.dry).toBe('3:00')
   })
 })
 
@@ -193,11 +287,11 @@ describe('Preset Workspace — duplicatePreset', () => {
     const workspace = createPresetWorkspace()
     const jamerson = workspace.listPresets().find((p) => p.name === 'Jamerson Motown Classic')!
 
-    workspace.duplicatePreset(jamerson.id)
+    const copyId = workspace.duplicatePreset(jamerson.id)
 
-    const presets = workspace.listPresets()
-    const copy = presets.find((p) => p.name === 'Jamerson Motown Classic Copy')
+    const copy = workspace.listPresets().find((p) => p.id === copyId)
     expect(copy).toBeDefined()
+    expect(copy!.name).toBe('Jamerson Motown Classic Copy')
     expect(copy!.origin).toBe('user')
     expect(copy!.id).not.toBe(jamerson.id)
     expect(copy!.settings).toEqual(jamerson.settings)
@@ -209,10 +303,11 @@ describe('Preset Workspace — duplicatePreset', () => {
     workspace.saveWorkingSet()
     const userPreset = workspace.listPresets().find((p) => p.name === 'My Tone')!
 
-    workspace.duplicatePreset(userPreset.id)
+    const copyId = workspace.duplicatePreset(userPreset.id)
 
-    const copy = workspace.listPresets().find((p) => p.name === 'My Tone Copy')
+    const copy = workspace.listPresets().find((p) => p.id === copyId)
     expect(copy).toBeDefined()
+    expect(copy!.name).toBe('My Tone Copy')
     expect(copy!.origin).toBe('user')
   })
 
@@ -243,6 +338,28 @@ describe('Preset Workspace — deletePreset', () => {
     workspace.deletePreset(toDelete.id)
 
     expect(workspace.listPresets().find((p) => p.id === toDelete.id)).toBeUndefined()
+  })
+
+  it('persists the removal via the port', () => {
+    const port = inMemoryPort()
+    const workspace = createPresetWorkspace(port)
+    workspace.setName('Gone')
+    const id = workspace.saveWorkingSet()
+
+    workspace.deletePreset(id)
+
+    expect(port.load().find((p) => p.id === id)).toBeUndefined()
+  })
+
+  it('detaches the Working Set when the loaded User Preset is deleted', () => {
+    const workspace = createPresetWorkspace()
+    workspace.setName('Loaded')
+    const id = workspace.saveWorkingSet()
+
+    workspace.deletePreset(id)
+
+    expect(workspace.isUnsaved()).toBe(true)
+    expect(workspace.getWorkingSet().name).toBe('Loaded')
   })
 
   it('throws when trying to delete a Factory Preset', () => {

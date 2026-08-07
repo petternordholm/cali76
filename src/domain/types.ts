@@ -15,14 +15,17 @@ export interface KnobSettings {
   hpf: ClockPosition
 }
 
-export interface Cali76Preset {
-  id: string
-  name: string
+export interface CatalogMetadata {
   category?: PresetCategory
   bassType?: BassType
   description?: string
-  settings: KnobSettings
   eqTips?: string
+}
+
+export interface Cali76Preset extends CatalogMetadata {
+  id: string
+  name: string
+  settings: KnobSettings
   origin: 'factory' | 'user'
 }
 
@@ -30,3 +33,19 @@ export interface WorkingSet {
   name: string
   settings: KnobSettings
 }
+
+export const PRESET_CATEGORIES: PresetCategory[] = [
+  'Motown/Vintage',
+  'Slap/Funk',
+  'Modern/Rock',
+  'Fingerstyle',
+  'Experimental',
+]
+
+export const BASS_TYPES: BassType[] = [
+  'P-Bass (Flats)',
+  'StingRay (Rounds)',
+  'Jazz Bass',
+  'Active/5-String',
+  'Any',
+]
