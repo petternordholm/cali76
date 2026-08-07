@@ -17,6 +17,22 @@ export const KNOB_ORDER: KnobKey[] = ['dry', 'out', 'inKnob', 'ratio', 'attRel',
 
 /** Per-preset, per-knob educational copy: why that Clock Position sits there on your pedal. */
 export const FACTORY_KNOB_WHYS: Record<string, KnobWhyMap> = {
+  'factory-dynamic-control': {
+    dry: 'Fully wet — the compressed path carries the leveled tone without parallel dry.',
+    out: 'Extra makeup so the moderate IN still sits at a strong stage level.',
+    inKnob: 'Gentle IN — only the peaks kiss the FET for natural balancing.',
+    ratio: 'High ratio clamps peaks hard while quieter notes stay open.',
+    attRel: 'Slightly fast attack / slow release — catch early and hold for smooth leveling.',
+    hpf: 'Medium-low HPF so lower-string dynamics still drive the sidechain honestly.',
+  },
+  'factory-percussive-lively': {
+    dry: 'Fully wet so attack shaping comes from the compressor, not a dry blend.',
+    out: 'Noon makeup — match bypass while the envelope does the work.',
+    inKnob: 'Enough IN for consistent grab without flattening every note.',
+    ratio: 'Minimum ratio — accent the front of the note without heavy squash.',
+    attRel: 'Max S/F — slow attack lets the transient through; fast release recovers between notes.',
+    hpf: 'Max HPF — lows breathe while pick/slap attack triggers compression.',
+  },
   'factory-jamerson-motown-classic': {
     dry: 'Mostly wet for vintage warmth — just a little dry so the note still breathes.',
     out: 'Noon makeup keeps the compressed tone at a natural stage level.',
