@@ -1,4 +1,10 @@
-import type { Cali76Preset, ClockPosition, KnobSettings, WorkingSet } from '@/domain/types'
+import type {
+  Cali76Preset,
+  CatalogMetadata,
+  ClockPosition,
+  KnobSettings,
+  WorkingSet,
+} from '@/domain/types'
 import type { PersistencePort } from './persistencePort'
 import { FACTORY_PRESETS } from './factoryPresets'
 
@@ -16,6 +22,33 @@ const DEFAULT_WORKING_SET: WorkingSet = {
 
 function cloneSettings(settings: KnobSettings): KnobSettings {
   return { ...settings }
+}
+
+function cloneMetadata(metadata: CatalogMetadata): CatalogMetadata {
+  const next: CatalogMetadata = {}
+  if (metadata.category) next.category = metadata.category
+  if (metadata.bassType) next.bassType = metadata.bassType
+  if (metadata.description) next.description = metadata.description
+  if (metadata.eqTips) next.eqTips = metadata.eqTips
+  return next
+}
+
+function metadataFromPreset(preset: Cali76Preset): CatalogMetadata {
+  return cloneMetadata({
+    category: preset.category,
+    bassType: preset.bassType,
+    description: preset.description,
+    eqTips: preset.eqTips,
+  })
+}
+
+function metadataEqual(a: CatalogMetadata, b: CatalogMetadata): boolean {
+  return (
+    a.category === b.category &&
+    a.bassType === b.bassType &&
+    a.description === b.description &&
+    a.eqTips === b.eqTips
+  )
 }
 
 function clonePreset(preset: Cali76Preset): Cali76Preset {
@@ -50,14 +83,16 @@ const NO_OP_PORT: PersistencePort = {
 export interface PresetWorkspace {
   listPresets(): Cali76Preset[]
   getWorkingSet(): WorkingSet
+  getCatalogMetadata(): CatalogMetadata
+  setCatalogMetadata(metadata: CatalogMetadata): void
   loadPreset(id: string): void
   newPreset(): void
   setKnob(knob: keyof KnobSettings, value: ClockPosition): void
   setName(name: string): void
   isUnsaved(): boolean
   canSave(): boolean
-  saveWorkingSet(): void
-  duplicatePreset(id: string): void
+  saveWorkingSet(): string
+  duplicatePreset(id: string): string
   deletePreset(id: string): void
 }
 
@@ -66,9 +101,11 @@ export function createPresetWorkspace(port: PersistencePort = NO_OP_PORT): Prese
   const userPresets: Cali76Preset[] = port.load().map(clonePreset)
 
   let workingSet: WorkingSet = cloneWorkingSet(DEFAULT_WORKING_SET)
+  let catalogMetadata: CatalogMetadata = {}
   // The id of the user preset currently loaded as the editing baseline (null for factory or new).
   let loadedUserPresetId: string | null = null
   let loadedBaseline: WorkingSet | null = null
+  let loadedMetadataBaseline: CatalogMetadata | null = null
 
   function allPresets(): Cali76Preset[] {
     return [...factoryPresets, ...userPresets]
@@ -76,6 +113,17 @@ export function createPresetWorkspace(port: PersistencePort = NO_OP_PORT): Prese
 
   function persistUserPresets() {
     port.save(userPresets.map(clonePreset))
+  }
+
+  function applyMetadata(target: Cali76Preset, metadata: CatalogMetadata): Cali76Preset {
+    const next: Cali76Preset = {
+      id: target.id,
+      name: target.name,
+      settings: cloneSettings(target.settings),
+      origin: target.origin,
+      ...cloneMetadata(metadata),
+    }
+    return next
   }
 
   return {
@@ -87,6 +135,14 @@ export function createPresetWorkspace(port: PersistencePort = NO_OP_PORT): Prese
       return cloneWorkingSet(workingSet)
     },
 
+    getCatalogMetadata() {
+      return cloneMetadata(catalogMetadata)
+    },
+
+    setCatalogMetadata(metadata) {
+      catalogMetadata = cloneMetadata(metadata)
+    },
+
     loadPreset(id: string) {
       const preset = allPresets().find((entry) => entry.id === id)
       if (!preset) {
@@ -96,13 +152,17 @@ export function createPresetWorkspace(port: PersistencePort = NO_OP_PORT): Prese
         name: preset.name,
         settings: cloneSettings(preset.settings),
       }
+      catalogMetadata = metadataFromPreset(preset)
       loadedBaseline = cloneWorkingSet(workingSet)
+      loadedMetadataBaseline = cloneMetadata(catalogMetadata)
       loadedUserPresetId = preset.origin === 'user' ? preset.id : null
     },
 
     newPreset() {
       workingSet = cloneWorkingSet(DEFAULT_WORKING_SET)
+      catalogMetadata = {}
       loadedBaseline = null
+      loadedMetadataBaseline = null
       loadedUserPresetId = null
     },
 
@@ -124,8 +184,11 @@ export function createPresetWorkspace(port: PersistencePort = NO_OP_PORT): Prese
     },
 
     isUnsaved() {
-      if (!loadedBaseline) return true
-      return !workingSetsEqual(workingSet, loadedBaseline)
+      if (!loadedBaseline || loadedMetadataBaseline === null) return true
+      return (
+        !workingSetsEqual(workingSet, loadedBaseline) ||
+        !metadataEqual(catalogMetadata, loadedMetadataBaseline)
+      )
     },
 
     canSave() {
@@ -138,35 +201,41 @@ export function createPresetWorkspace(port: PersistencePort = NO_OP_PORT): Prese
       }
 
       if (loadedUserPresetId !== null) {
-        // Update in place
         const idx = userPresets.findIndex((p) => p.id === loadedUserPresetId)
         if (idx !== -1) {
-          userPresets[idx] = {
-            ...userPresets[idx],
-            name: workingSet.name,
-            settings: cloneSettings(workingSet.settings),
-          }
+          userPresets[idx] = applyMetadata(
+            {
+              ...userPresets[idx],
+              name: workingSet.name,
+              settings: cloneSettings(workingSet.settings),
+            },
+            catalogMetadata,
+          )
         }
       } else {
-        // Create new User Preset
-        const newPreset: Cali76Preset = {
-          id: generateId(),
-          name: workingSet.name,
-          settings: cloneSettings(workingSet.settings),
-          origin: 'user',
-        }
+        const newPreset = applyMetadata(
+          {
+            id: generateId(),
+            name: workingSet.name,
+            settings: cloneSettings(workingSet.settings),
+            origin: 'user',
+          },
+          catalogMetadata,
+        )
         userPresets.push(newPreset)
         loadedUserPresetId = newPreset.id
       }
 
-      // Re-read the saved preset as the new baseline
       const saved = userPresets.find((p) => p.id === loadedUserPresetId)!
       loadedBaseline = {
         name: saved.name,
         settings: cloneSettings(saved.settings),
       }
+      catalogMetadata = metadataFromPreset(saved)
+      loadedMetadataBaseline = cloneMetadata(catalogMetadata)
 
       persistUserPresets()
+      return loadedUserPresetId!
     },
 
     duplicatePreset(id: string) {
@@ -175,25 +244,25 @@ export function createPresetWorkspace(port: PersistencePort = NO_OP_PORT): Prese
         throw new Error(`Preset not found: ${id}`)
       }
 
-      const copyName = `${source.name} Copy`
-      const copy: Cali76Preset = {
-        id: generateId(),
-        name: copyName,
-        settings: cloneSettings(source.settings),
-        origin: 'user',
-        ...(source.category ? { category: source.category } : {}),
-        ...(source.bassType ? { bassType: source.bassType } : {}),
-        ...(source.description ? { description: source.description } : {}),
-        ...(source.eqTips ? { eqTips: source.eqTips } : {}),
-      }
+      const copy = applyMetadata(
+        {
+          id: generateId(),
+          name: `${source.name} Copy`,
+          settings: cloneSettings(source.settings),
+          origin: 'user',
+        },
+        metadataFromPreset(source),
+      )
 
       userPresets.push(copy)
       persistUserPresets()
 
-      // Load the copy as the active Working Set
       workingSet = { name: copy.name, settings: cloneSettings(copy.settings) }
+      catalogMetadata = metadataFromPreset(copy)
       loadedBaseline = cloneWorkingSet(workingSet)
+      loadedMetadataBaseline = cloneMetadata(catalogMetadata)
       loadedUserPresetId = copy.id
+      return copy.id
     },
 
     deletePreset(id: string) {
@@ -206,6 +275,11 @@ export function createPresetWorkspace(port: PersistencePort = NO_OP_PORT): Prese
       }
       const idx = userPresets.findIndex((p) => p.id === id)
       userPresets.splice(idx, 1)
+      if (loadedUserPresetId === id) {
+        loadedUserPresetId = null
+        loadedBaseline = null
+        loadedMetadataBaseline = null
+      }
       persistUserPresets()
     },
   }

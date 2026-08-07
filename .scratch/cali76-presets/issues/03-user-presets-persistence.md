@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-- [ ] Save is disabled until the Working Set has a non-empty name
-- [ ] Saving creates or updates a User Preset with name + six Clock Positions (metadata optional)
-- [ ] Duplicating a Factory or User Preset creates a new User Preset the user can edit
-- [ ] User can delete User Presets; Factory Presets cannot be deleted
-- [ ] User Presets survive a full page refresh
-- [ ] Preset Workspace tests cover save/update/duplicate/delete rules with an in-memory persistence port
+- [x] Save is disabled until the Working Set has a non-empty name
+- [x] Saving creates or updates a User Preset with name + six Clock Positions (metadata optional)
+- [x] Duplicating a Factory or User Preset creates a new User Preset the user can edit
+- [x] User can delete User Presets; Factory Presets cannot be deleted
+- [x] User Presets survive a full page refresh
+- [x] Preset Workspace tests cover save/update/duplicate/delete rules with an in-memory persistence port

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import Faceplate from '@/components/Faceplate.vue'
 import KnobWhyPanel from '@/components/KnobWhyPanel.vue'
 import PresetLibrary from '@/components/PresetLibrary.vue'
-import type { ClockPosition, KnobSettings, WorkingSet } from '@/domain/types'
+import type { CatalogMetadata, ClockPosition, KnobSettings, WorkingSet } from '@/domain/types'
 import { knobWhysForPreset } from '@/workspace/factoryKnobWhys'
 import { createPresetWorkspace } from '@/workspace/presetWorkspace'
 import { localStoragePort } from '@/workspace/persistencePort'
@@ -12,12 +12,14 @@ const workspace = createPresetWorkspace(localStoragePort())
 const presets = ref(workspace.listPresets())
 const selectedId = ref<string | null>(null)
 const workingSet = ref<WorkingSet>(workspace.getWorkingSet())
+const catalogMetadata = ref<CatalogMetadata>(workspace.getCatalogMetadata())
 const unsaved = ref(workspace.isUnsaved())
 const canSave = ref(workspace.canSave())
 
 function syncFromWorkspace() {
   presets.value = workspace.listPresets()
   workingSet.value = workspace.getWorkingSet()
+  catalogMetadata.value = workspace.getCatalogMetadata()
   unsaved.value = workspace.isUnsaved()
   canSave.value = workspace.canSave()
 }
@@ -44,20 +46,19 @@ function updateKnob(knob: keyof KnobSettings, value: ClockPosition) {
   syncFromWorkspace()
 }
 
+function updateCatalogMetadata(metadata: CatalogMetadata) {
+  workspace.setCatalogMetadata(metadata)
+  syncFromWorkspace()
+}
+
 function savePreset() {
-  workspace.saveWorkingSet()
-  // After save, update selectedId to the newly saved/updated user preset
-  const saved = workspace.listPresets().find((p) => p.name === workspace.getWorkingSet().name && p.origin === 'user')
-  if (saved) selectedId.value = saved.id
+  const savedId = workspace.saveWorkingSet()
+  selectedId.value = savedId
   syncFromWorkspace()
 }
 
 function duplicatePreset(id: string) {
-  workspace.duplicatePreset(id)
-  // The duplicate is loaded as the working set; find it by name
-  const name = workspace.getWorkingSet().name
-  const copy = workspace.listPresets().find((p) => p.name === name && p.origin === 'user')
-  if (copy) selectedId.value = copy.id
+  selectedId.value = workspace.duplicatePreset(id)
   syncFromWorkspace()
 }
 
@@ -101,10 +102,12 @@ const subtitle =
       <div class="flex flex-col items-center">
         <Faceplate
           :working-set="workingSet"
+          :catalog-metadata="catalogMetadata"
           :unsaved="unsaved"
           :can-save="canSave"
           @update:name="updateName"
           @update:knob="updateKnob"
+          @update:catalog-metadata="updateCatalogMetadata"
           @save="savePreset"
         />
       </div>
