@@ -30,7 +30,8 @@ export const FACTORY_KNOB_WHYS: Record<string, KnobWhyMap> = {
     out: 'Noon makeup — match bypass while the envelope does the work.',
     inKnob: 'Enough IN for consistent grab without flattening every note.',
     ratio: 'Minimum ratio — accent the front of the note without heavy squash.',
-    attRel: 'Max S/F — slow attack lets the transient through; fast release recovers between notes.',
+    attRel:
+      'Max S/F — slow attack lets the transient through; fast release recovers between notes.',
     hpf: 'Max HPF — lows breathe while pick/slap attack triggers compression.',
   },
   'factory-jamerson-motown-classic': {
