@@ -21,9 +21,9 @@ export const FACTORY_KNOB_WHYS: Record<string, KnobWhyMap> = {
     dry: 'Fully wet — the compressed path carries the leveled tone without parallel dry.',
     out: 'Extra makeup so the moderate IN still sits at a strong stage level.',
     inKnob: 'Gentle IN — only the peaks kiss the FET for natural balancing.',
-    ratio: 'High ratio clamps peaks hard while quieter notes stay open.',
+    ratio: 'Stronger ratio with gentle IN — peaks even out while quieter notes stay open.',
     attRel: 'Slightly fast attack / slow release — catch early and hold for smooth leveling.',
-    hpf: 'Medium-low HPF so lower-string dynamics still drive the sidechain honestly.',
+    hpf: 'Medium HPF so lower-string dynamics still drive the sidechain honestly.',
   },
   'factory-percussive-lively': {
     dry: 'Fully wet so attack shaping comes from the compressor, not a dry blend.',
