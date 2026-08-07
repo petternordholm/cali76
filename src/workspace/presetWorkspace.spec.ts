@@ -3,6 +3,8 @@ import { createPresetWorkspace } from './presetWorkspace'
 import { inMemoryPort } from './persistencePort'
 
 const FACTORY_NAMES = [
+  'Dynamic Control',
+  'Percussive & Lively',
   'Jamerson Motown Classic',
   'Thunder Thumbs Slap',
   'Jaco Bridge-Pickup Growl',
@@ -12,13 +14,53 @@ const FACTORY_NAMES = [
 ] as const
 
 describe('Preset Workspace', () => {
-  it('seeds the six Factory Presets as read-only library entries', () => {
+  it('seeds the eight Factory Presets as read-only library entries', () => {
     const workspace = createPresetWorkspace()
     const presets = workspace.listPresets()
 
-    expect(presets).toHaveLength(6)
+    expect(presets).toHaveLength(8)
     expect(presets.every((p) => p.origin === 'factory')).toBe(true)
     expect(presets.map((p) => p.name)).toEqual([...FACTORY_NAMES])
+  })
+
+  it('loads Origin Dynamic Control Clock Positions into the Working Set', () => {
+    const workspace = createPresetWorkspace()
+    const preset = workspace.listPresets().find((p) => p.name === 'Dynamic Control')
+    expect(preset).toBeDefined()
+
+    workspace.loadPreset(preset!.id)
+
+    expect(workspace.getWorkingSet()).toEqual({
+      name: 'Dynamic Control',
+      settings: {
+        dry: '7:00',
+        out: '2:00',
+        inKnob: '10:30',
+        ratio: '3:00',
+        attRel: '10:30',
+        hpf: '10:30',
+      },
+    })
+  })
+
+  it('loads Origin Percussive & Lively Clock Positions into the Working Set', () => {
+    const workspace = createPresetWorkspace()
+    const preset = workspace.listPresets().find((p) => p.name === 'Percussive & Lively')
+    expect(preset).toBeDefined()
+
+    workspace.loadPreset(preset!.id)
+
+    expect(workspace.getWorkingSet()).toEqual({
+      name: 'Percussive & Lively',
+      settings: {
+        dry: '7:00',
+        out: '12:00',
+        inKnob: '1:00',
+        ratio: '7:00',
+        attRel: '5:00',
+        hpf: '5:00',
+      },
+    })
   })
 
   it('loads a Factory Preset name and Clock Positions into the Working Set', () => {

@@ -2,6 +2,40 @@ import type { Cali76Preset } from '@/domain/types'
 
 export const FACTORY_PRESETS: readonly Cali76Preset[] = [
   {
+    id: 'factory-dynamic-control',
+    name: 'Dynamic Control',
+    category: 'Fingerstyle',
+    bassType: 'Any',
+    description:
+      'Natural compression that balances dynamics between playing techniques. Medium HPF keeps lower-string dynamics honest.',
+    settings: {
+      dry: '7:00',
+      out: '2:00',
+      inKnob: '10:30',
+      ratio: '3:00',
+      attRel: '10:30',
+      hpf: '10:30',
+    },
+    origin: 'factory',
+  },
+  {
+    id: 'factory-percussive-lively',
+    name: 'Percussive & Lively',
+    category: 'Slap/Funk',
+    bassType: 'Any',
+    description:
+      'Slower attack accents the start of each note; fast release recovers between notes so phrases stay percussive.',
+    settings: {
+      dry: '7:00',
+      out: '12:00',
+      inKnob: '1:00',
+      ratio: '7:00',
+      attRel: '5:00',
+      hpf: '5:00',
+    },
+    origin: 'factory',
+  },
+  {
     id: 'factory-jamerson-motown-classic',
     name: 'Jamerson Motown Classic',
     category: 'Motown/Vintage',

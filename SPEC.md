@@ -97,10 +97,12 @@ export interface Cali76Preset {
 
 ### Factory Presets
 
-Ship these six as read-only. Clock values are educational starting points for sharing (not official Origin factory programs):
+Ship these eight as read-only. The first two match Origin Effects’ Getting Started sample settings (clocks read from the official diagrams); the rest are educational starting points for sharing:
 
 | Name                       | Category       | Bass type         | dry   | out   | in    | ratio | att/rel | hpf   |
 | -------------------------- | -------------- | ----------------- | ----- | ----- | ----- | ----- | ------- | ----- |
+| Dynamic Control            | Fingerstyle    | Any               | 7:00  | 2:00  | 10:30 | 3:00  | 10:30   | 10:30 |
+| Percussive & Lively        | Slap/Funk      | Any               | 7:00  | 12:00 | 1:00  | 7:00  | 5:00    | 5:00  |
 | Jamerson Motown Classic    | Motown/Vintage | P-Bass (Flats)    | 2:00  | 12:00 | 1:00  | 10:00 | 9:00    | 10:00 |
 | Thunder Thumbs Slap        | Slap/Funk      | StingRay (Rounds) | 10:00 | 1:00  | 2:00  | 2:00  | 3:00    | 2:00  |
 | Jaco Bridge-Pickup Growl   | Fingerstyle    | Jazz Bass         | 11:00 | 12:00 | 1:00  | 12:00 | 1:00    | 12:00 |
