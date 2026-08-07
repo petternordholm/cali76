@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import Faceplate from '@/components/Faceplate.vue'
 import KnobWhyPanel from '@/components/KnobWhyPanel.vue'
+import MobilePedalChrome from '@/components/MobilePedalChrome.vue'
 import PresetLibrary from '@/components/PresetLibrary.vue'
 import type { CatalogMetadata, ClockPosition, KnobSettings, WorkingSet } from '@/domain/types'
 import { knobWhysForPreset } from '@/workspace/factoryKnobWhys'
 import { createPresetWorkspace } from '@/workspace/presetWorkspace'
 import { localStoragePort } from '@/workspace/persistencePort'
+
+const NARROW_QUERY = '(max-width: 1023px)'
 
 const workspace = createPresetWorkspace(localStoragePort())
 const presets = ref(workspace.listPresets())
@@ -15,6 +18,9 @@ const workingSet = ref<WorkingSet>(workspace.getWorkingSet())
 const catalogMetadata = ref<CatalogMetadata>(workspace.getCatalogMetadata())
 const unsaved = ref(workspace.isUnsaved())
 const canSave = ref(workspace.canSave())
+const isNarrowViewport = ref(
+  typeof window !== 'undefined' ? window.matchMedia(NARROW_QUERY).matches : false,
+)
 
 function syncFromWorkspace() {
   presets.value = workspace.listPresets()
@@ -28,6 +34,12 @@ function selectPreset(id: string) {
   workspace.loadPreset(id)
   selectedId.value = id
   syncFromWorkspace()
+}
+
+function ensurePresetSelected() {
+  if (selectedId.value) return
+  const first = presets.value[0]
+  if (first) selectPreset(first.id)
 }
 
 function startNewPreset() {
@@ -74,10 +86,51 @@ const whys = computed(() => knobWhysForPreset(selectedId.value))
 
 const subtitle =
   'Browse Factory Presets, start a New Preset, edit Clock Positions, and save User Presets.'
+
+const faceplateBind = computed(() => ({
+  workingSet: workingSet.value,
+  catalogMetadata: catalogMetadata.value,
+  unsaved: unsaved.value,
+  canSave: canSave.value,
+}))
+
+let narrowMedia: MediaQueryList | null = null
+
+function onNarrowChange(event: MediaQueryListEvent) {
+  isNarrowViewport.value = event.matches
+  if (event.matches) ensurePresetSelected()
+}
+
+onMounted(() => {
+  narrowMedia = window.matchMedia(NARROW_QUERY)
+  isNarrowViewport.value = narrowMedia.matches
+  if (narrowMedia.matches) ensurePresetSelected()
+  narrowMedia.addEventListener('change', onNarrowChange)
+})
+
+onUnmounted(() => {
+  narrowMedia?.removeEventListener('change', onNarrowChange)
+})
 </script>
 
 <template>
-  <div class="min-h-screen">
+  <!-- Mobile: pedal-first chrome (Faceplate hero + arrow carousel). -->
+  <div v-if="isNarrowViewport">
+    <MobilePedalChrome
+      :presets="presets"
+      :selected-id="selectedId"
+      v-bind="faceplateBind"
+      @select="selectPreset"
+      @new="startNewPreset"
+      @update:name="updateName"
+      @update:knob="updateKnob"
+      @update:catalog-metadata="updateCatalogMetadata"
+      @save="savePreset"
+    />
+  </div>
+
+  <!-- Desktop: library + Faceplate + Why. -->
+  <div v-else class="min-h-screen">
     <header class="border-b border-white/10 px-4 py-5 sm:px-8">
       <h1 class="font-logo text-2xl font-black italic tracking-tight text-[#f0f2f4] sm:text-3xl">
         Cali76 Compact Bass Presets
@@ -101,10 +154,7 @@ const subtitle =
       />
       <div class="flex flex-col items-center">
         <Faceplate
-          :working-set="workingSet"
-          :catalog-metadata="catalogMetadata"
-          :unsaved="unsaved"
-          :can-save="canSave"
+          v-bind="faceplateBind"
           @update:name="updateName"
           @update:knob="updateKnob"
           @update:catalog-metadata="updateCatalogMetadata"

@@ -10,12 +10,25 @@ import type {
 import { BASS_TYPES, PRESET_CATEGORIES } from '@/domain/types'
 import FaceplateKnob from './FaceplateKnob.vue'
 
-defineProps<{
-  workingSet: WorkingSet
-  catalogMetadata: CatalogMetadata
-  unsaved: boolean
-  canSave: boolean
-}>()
+withDefaults(
+  defineProps<{
+    workingSet: WorkingSet
+    catalogMetadata: CatalogMetadata
+    unsaved: boolean
+    canSave: boolean
+    /** Hide name/save/metadata chrome — pedal-only (mobile focus). */
+    hideEditorChrome?: boolean
+    /** Drop the ATT/REL footnote under the chassis. */
+    hideAttRelHint?: boolean
+    /** Stretch the chassis toward full width (mobile hero). */
+    hero?: boolean
+  }>(),
+  {
+    hideEditorChrome: false,
+    hideAttRelHint: false,
+    hero: false,
+  },
+)
 
 const emit = defineEmits<{
   'update:name': [name: string]
@@ -68,8 +81,11 @@ const meterMarks = [
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-[24rem] flex-col items-center gap-4 sm:max-w-[26rem]">
-    <div class="flex w-full flex-col items-stretch gap-2">
+  <div
+    class="mx-auto flex w-full flex-col items-center gap-4"
+    :class="hero ? 'max-w-none' : 'max-w-[24rem] sm:max-w-[26rem]'"
+  >
+    <div v-if="!hideEditorChrome" class="flex w-full flex-col items-stretch gap-2">
       <div class="flex items-center gap-2">
         <label class="sr-only" for="working-set-name">Working Set name</label>
         <input
@@ -174,6 +190,7 @@ const meterMarks = [
 
     <section
       class="pedal-chassis relative w-full overflow-hidden rounded-[1.35rem] px-3 pb-7 pt-3 sm:px-4"
+      :class="hero ? 'rounded-[1.1rem] px-2.5 pb-5 pt-2.5' : ''"
       aria-label="Cali76 Compact Bass Faceplate"
     >
       <!-- Jack / power legend (decorative) -->
@@ -329,7 +346,7 @@ const meterMarks = [
       </div>
     </section>
 
-    <p class="max-w-sm text-center text-xs leading-relaxed text-[#9aa0a8]">
+    <p v-if="!hideAttRelHint" class="max-w-sm text-center text-xs leading-relaxed text-[#9aa0a8]">
       <span class="font-semibold text-[#c8ccd2]">ATT/REL:</span>
       CCW (7:00–11:59) fast attack / slow release; 12:00 balanced; CW (12:01–5:00) slow attack /
       fast release.
