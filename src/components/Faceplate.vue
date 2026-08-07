@@ -5,11 +5,13 @@ import FaceplateKnob from './FaceplateKnob.vue'
 defineProps<{
   workingSet: WorkingSet
   unsaved: boolean
+  canSave: boolean
 }>()
 
 const emit = defineEmits<{
   'update:name': [name: string]
   'update:knob': [knob: keyof KnobSettings, value: ClockPosition]
+  save: []
 }>()
 
 const meterMarks = [
@@ -46,6 +48,20 @@ const meterMarks = [
           Unsaved
         </span>
       </div>
+      <button
+        id="faceplate-save"
+        type="button"
+        :disabled="!canSave"
+        class="w-full rounded-md border px-3 py-1.5 text-sm font-semibold transition"
+        :class="
+          canSave
+            ? 'border-[var(--cali-accent)] bg-[var(--cali-accent)]/20 text-[var(--cali-accent)] hover:bg-[var(--cali-accent)]/30'
+            : 'cursor-not-allowed border-white/10 bg-white/5 text-[#4a4e54]'
+        "
+        @click="emit('save')"
+      >
+        Save Preset
+      </button>
     </div>
 
     <section

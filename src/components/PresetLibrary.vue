@@ -9,6 +9,8 @@ defineProps<{
 const emit = defineEmits<{
   select: [id: string]
   new: []
+  duplicate: [id: string]
+  delete: [id: string]
 }>()
 </script>
 
@@ -47,12 +49,58 @@ const emit = defineEmits<{
         >
           <div class="flex items-start justify-between gap-2">
             <span class="font-medium text-[#f0f2f4]">{{ preset.name }}</span>
-            <span
-              v-if="preset.origin === 'factory'"
-              class="shrink-0 text-[0.65rem] font-semibold uppercase tracking-wider text-[#9aa0a8]"
-            >
-              Factory
-            </span>
+            <div class="flex shrink-0 items-center gap-1.5">
+              <span
+                v-if="preset.origin === 'factory'"
+                class="text-[0.65rem] font-semibold uppercase tracking-wider text-[#9aa0a8]"
+              >
+                Factory
+              </span>
+              <!-- Duplicate button (all presets) -->
+              <button
+                :id="`duplicate-${preset.id}`"
+                type="button"
+                class="rounded p-0.5 text-[#6a7088] transition hover:text-[#c8ccd2]"
+                :title="`Duplicate ${preset.name}`"
+                @click.stop="emit('duplicate', preset.id)"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                  class="h-3.5 w-3.5"
+                >
+                  <path
+                    d="M2 4.5A2.5 2.5 0 0 1 4.5 2h5.25a.75.75 0 0 1 0 1.5H4.5A1 1 0 0 0 3.5 4.5v6.75a.75.75 0 0 1-1.5 0V4.5Z"
+                  />
+                  <path
+                    d="M6.5 5A1.5 1.5 0 0 0 5 6.5v6A1.5 1.5 0 0 0 6.5 14h6A1.5 1.5 0 0 0 14 12.5v-6A1.5 1.5 0 0 0 12.5 5h-6Z"
+                  />
+                </svg>
+              </button>
+              <!-- Delete button (user presets only) -->
+              <button
+                v-if="preset.origin === 'user'"
+                :id="`delete-${preset.id}`"
+                type="button"
+                class="rounded p-0.5 text-[#6a7088] transition hover:text-red-400"
+                :title="`Delete ${preset.name}`"
+                @click.stop="emit('delete', preset.id)"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                  class="h-3.5 w-3.5"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M5 3.25V4H2.75a.75.75 0 0 0 0 1.5h.3l.815 8.15A1.5 1.5 0 0 0 5.357 15h5.285a1.5 1.5 0 0 0 1.493-1.35l.815-8.15h.3a.75.75 0 0 0 0-1.5H11v-.75A2.25 2.25 0 0 0 8.75 1h-1.5A2.25 2.25 0 0 0 5 3.25Zm2.25-.75a.75.75 0 0 0-.75.75V4h3v-.75a.75.75 0 0 0-.75-.75h-1.5ZM6.05 6a.75.75 0 0 1 .787.713l.275 5.5a.75.75 0 0 1-1.498.075l-.275-5.5A.75.75 0 0 1 6.05 6Zm3.9 0a.75.75 0 0 1 .712.787l-.275 5.5a.75.75 0 0 1-1.498-.075l.275-5.5A.75.75 0 0 1 9.95 6Z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
           <p v-if="preset.description" class="mt-1 line-clamp-2 text-sm text-[#9aa0a8]">
             {{ preset.description }}
