@@ -21,6 +21,17 @@ const canSave = ref(workspace.canSave())
 const isNarrowViewport = ref(
   typeof window !== 'undefined' ? window.matchMedia(NARROW_QUERY).matches : false,
 )
+const copyFeedback = ref<string | null>(null)
+let copyFeedbackTimer: ReturnType<typeof setTimeout> | null = null
+
+function showCopyFeedback(message: string) {
+  copyFeedback.value = message
+  if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer)
+  copyFeedbackTimer = setTimeout(() => {
+    copyFeedback.value = null
+    copyFeedbackTimer = null
+  }, 2000)
+}
 
 function syncFromWorkspace() {
   presets.value = workspace.listPresets()
@@ -82,17 +93,26 @@ function deletePreset(id: string) {
   syncFromWorkspace()
 }
 
+async function copyToClipboard(text: string, successMessage: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    showCopyFeedback(successMessage)
+  } catch {
+    showCopyFeedback("Couldn't copy — try again")
+  }
+}
+
 async function copyText() {
-  await navigator.clipboard.writeText(workspace.copyAsText())
+  await copyToClipboard(workspace.copyAsText(), 'Copied text')
 }
 
 async function copyJson() {
-  await navigator.clipboard.writeText(workspace.copyAsJson())
+  await copyToClipboard(workspace.copyAsJson(), 'Copied JSON')
 }
 
 async function copyShareLink() {
   const url = `${window.location.origin}${window.location.pathname}#${workspace.encodeSharePayload()}`
-  await navigator.clipboard.writeText(url)
+  await copyToClipboard(url, 'Copied link')
 }
 
 function tryLoadShareFromLocation(): boolean {
@@ -140,6 +160,7 @@ onMounted(() => {
 onUnmounted(() => {
   narrowMedia?.removeEventListener('change', onNarrowChange)
   window.removeEventListener('hashchange', onHashChange)
+  if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer)
 })
 </script>
 
@@ -200,4 +221,13 @@ onUnmounted(() => {
       <KnobWhyPanel class="lg:sticky lg:top-6" :whys="whys" :working-set="workingSet" />
     </main>
   </div>
+
+  <p
+    v-if="copyFeedback"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed left-1/2 top-[max(1rem,env(safe-area-inset-top))] z-50 -translate-x-1/2 rounded-md border border-white/20 bg-[#0a0a0a]/95 px-3 py-2 text-sm font-semibold text-[#f0f2f4] shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-sm"
+  >
+    {{ copyFeedback }}
+  </p>
 </template>
