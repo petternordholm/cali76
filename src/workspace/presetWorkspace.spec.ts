@@ -417,3 +417,186 @@ describe('Preset Workspace — deletePreset', () => {
     expect(() => workspace.deletePreset('nonexistent-id')).toThrow()
   })
 })
+
+describe('Preset Workspace — copy', () => {
+  it('exports the Working Set as readable text with name and six clocks', () => {
+    const workspace = createPresetWorkspace()
+    workspace.setName('My Slap Tone')
+    workspace.setKnob('dry', '3:00')
+    workspace.setKnob('out', '12:00')
+    workspace.setKnob('inKnob', '1:00')
+    workspace.setKnob('ratio', '10:00')
+    workspace.setKnob('attRel', '9:00')
+    workspace.setKnob('hpf', '10:00')
+
+    expect(workspace.copyAsText()).toBe(
+      [
+        'My Slap Tone',
+        'DRY 3:00',
+        'OUT 12:00',
+        'IN 1:00',
+        'RATIO 10:00',
+        'ATT/REL 9:00',
+        'HPF 10:00',
+      ].join('\n'),
+    )
+  })
+
+  it('exports the Working Set as JSON with name and six clocks', () => {
+    const workspace = createPresetWorkspace()
+    workspace.setName('My Slap Tone')
+    workspace.setKnob('dry', '3:00')
+    workspace.setKnob('out', '12:00')
+    workspace.setKnob('inKnob', '1:00')
+    workspace.setKnob('ratio', '10:00')
+    workspace.setKnob('attRel', '9:00')
+    workspace.setKnob('hpf', '10:00')
+
+    expect(JSON.parse(workspace.copyAsJson())).toEqual({
+      name: 'My Slap Tone',
+      settings: {
+        dry: '3:00',
+        out: '12:00',
+        inKnob: '1:00',
+        ratio: '10:00',
+        attRel: '9:00',
+        hpf: '10:00',
+      },
+    })
+  })
+})
+
+describe('Preset Workspace — share URL', () => {
+  it('encodes name plus six Clock Positions only', () => {
+    const workspace = createPresetWorkspace()
+    workspace.setName('My Slap Tone')
+    workspace.setKnob('dry', '3:00')
+    workspace.setKnob('out', '12:00')
+    workspace.setKnob('inKnob', '1:00')
+    workspace.setKnob('ratio', '10:00')
+    workspace.setKnob('attRel', '9:00')
+    workspace.setKnob('hpf', '10:00')
+    workspace.setCatalogMetadata({ description: 'should not appear in share' })
+
+    const params = new URLSearchParams(workspace.encodeSharePayload())
+    expect([...params.keys()].sort()).toEqual([
+      'attRel',
+      'dry',
+      'hpf',
+      'inKnob',
+      'name',
+      'out',
+      'ratio',
+    ])
+    expect(params.get('name')).toBe('My Slap Tone')
+    expect(params.get('dry')).toBe('3:00')
+    expect(params.get('out')).toBe('12:00')
+    expect(params.get('inKnob')).toBe('1:00')
+    expect(params.get('ratio')).toBe('10:00')
+    expect(params.get('attRel')).toBe('9:00')
+    expect(params.get('hpf')).toBe('10:00')
+  })
+
+  it('loads a valid share payload as an unsaved Working Set without touching the library', () => {
+    const port = inMemoryPort()
+    const workspace = createPresetWorkspace(port)
+    const jamerson = workspace.listPresets().find((p) => p.name === 'Jamerson Motown Classic')!
+    workspace.loadPreset(jamerson.id)
+    const libraryBefore = workspace.listPresets().map((p) => p.id)
+
+    const payload =
+      'name=Shared+Slap&dry=3%3A00&out=12%3A00&inKnob=1%3A00&ratio=10%3A00&attRel=9%3A00&hpf=10%3A00'
+    expect(workspace.loadSharePayload(payload)).toBe(true)
+
+    expect(workspace.getWorkingSet()).toEqual({
+      name: 'Shared Slap',
+      settings: {
+        dry: '3:00',
+        out: '12:00',
+        inKnob: '1:00',
+        ratio: '10:00',
+        attRel: '9:00',
+        hpf: '10:00',
+      },
+    })
+    expect(workspace.isUnsaved()).toBe(true)
+    expect(workspace.getCatalogMetadata()).toEqual({})
+    expect(workspace.listPresets().map((p) => p.id)).toEqual(libraryBefore)
+    expect(port.load()).toEqual([])
+  })
+
+  it('round-trips encode then load without changing the Working Set clocks or name', () => {
+    const workspace = createPresetWorkspace()
+    workspace.setName('Round Trip')
+    workspace.setKnob('dry', '7:00')
+    workspace.setKnob('out', '5:00')
+    workspace.setKnob('inKnob', '10:30')
+    workspace.setKnob('ratio', '2:30')
+    workspace.setKnob('attRel', '12:00')
+    workspace.setKnob('hpf', '8:00')
+    const before = workspace.getWorkingSet()
+
+    const other = createPresetWorkspace()
+    expect(other.loadSharePayload(workspace.encodeSharePayload())).toBe(true)
+    expect(other.getWorkingSet()).toEqual(before)
+  })
+
+  it('allows Save into User Presets after opening a share payload', () => {
+    const workspace = createPresetWorkspace()
+    expect(
+      workspace.loadSharePayload(
+        'name=From+Share&dry=3%3A00&out=12%3A00&inKnob=1%3A00&ratio=10%3A00&attRel=9%3A00&hpf=10%3A00',
+      ),
+    ).toBe(true)
+
+    const id = workspace.saveWorkingSet()
+    const saved = workspace.listPresets().find((p) => p.id === id)!
+    expect(saved.origin).toBe('user')
+    expect(saved.name).toBe('From Share')
+    expect(saved.settings.dry).toBe('3:00')
+    expect(workspace.isUnsaved()).toBe(false)
+  })
+
+  it('rejects invalid Clock Positions without corrupting the Working Set or library', () => {
+    const workspace = createPresetWorkspace()
+    const jamerson = workspace.listPresets().find((p) => p.name === 'Jamerson Motown Classic')!
+    workspace.loadPreset(jamerson.id)
+    const before = workspace.getWorkingSet()
+    const libraryBefore = workspace.listPresets()
+
+    expect(
+      workspace.loadSharePayload(
+        'name=Bad&dry=6%3A00&out=12%3A00&inKnob=1%3A00&ratio=10%3A00&attRel=9%3A00&hpf=10%3A00',
+      ),
+    ).toBe(false)
+
+    expect(workspace.getWorkingSet()).toEqual(before)
+    expect(workspace.isUnsaved()).toBe(false)
+    expect(workspace.listPresets()).toEqual(libraryBefore)
+  })
+
+  it('rejects a missing knob without corrupting state', () => {
+    const workspace = createPresetWorkspace()
+    workspace.setName('Keep Me')
+    workspace.setKnob('dry', '3:00')
+    const before = workspace.getWorkingSet()
+
+    expect(
+      workspace.loadSharePayload(
+        'name=Incomplete&dry=3%3A00&out=12%3A00&ratio=10%3A00&attRel=9%3A00&hpf=10%3A00',
+      ),
+    ).toBe(false)
+
+    expect(workspace.getWorkingSet()).toEqual(before)
+  })
+
+  it('rejects malformed share payloads without corrupting state', () => {
+    const workspace = createPresetWorkspace()
+    workspace.setName('Keep Me')
+    const before = workspace.getWorkingSet()
+
+    expect(workspace.loadSharePayload('%%%')).toBe(false)
+    expect(workspace.loadSharePayload('')).toBe(false)
+    expect(workspace.getWorkingSet()).toEqual(before)
+  })
+})

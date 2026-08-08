@@ -22,6 +22,13 @@ export function clockPositionToDegrees(clock: ClockPosition): number {
 export const CLOCK_MIN_DEGREES = clockPositionToDegrees(CLOCK_MIN)
 export const CLOCK_MAX_DEGREES = clockPositionToDegrees(CLOCK_MAX)
 
+/** True when `clock` is a half-hour stop on the pedal arc (`7:00` … `5:00`). */
+export function isValidClockPosition(clock: string): boolean {
+  if (!/^(1[0-2]|[1-9]):(00|30)$/.test(clock)) return false
+  const travel = (clockPositionToDegrees(clock) - CLOCK_MIN_DEGREES + 360) % 360
+  return travel <= CLOCK_TRAVEL_DEGREES
+}
+
 /**
  * Knob rotation in continuous CSS degrees along the pedal arc (7:00 → 5:00 via 12:00).
  * Use this for animated transforms so the indicator never sweeps the dead zone.

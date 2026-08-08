@@ -82,6 +82,32 @@ function deletePreset(id: string) {
   syncFromWorkspace()
 }
 
+async function copyText() {
+  await navigator.clipboard.writeText(workspace.copyAsText())
+}
+
+async function copyJson() {
+  await navigator.clipboard.writeText(workspace.copyAsJson())
+}
+
+async function copyShareLink() {
+  const url = `${window.location.origin}${window.location.pathname}#${workspace.encodeSharePayload()}`
+  await navigator.clipboard.writeText(url)
+}
+
+function tryLoadShareFromLocation(): boolean {
+  const hash = window.location.hash.replace(/^#/, '')
+  if (!hash) return false
+  if (!workspace.loadSharePayload(hash)) return false
+  selectedId.value = null
+  syncFromWorkspace()
+  return true
+}
+
+function onHashChange() {
+  tryLoadShareFromLocation()
+}
+
 const whys = computed(() => knobWhysForPreset(selectedId.value))
 
 const subtitle =
@@ -98,18 +124,22 @@ let narrowMedia: MediaQueryList | null = null
 
 function onNarrowChange(event: MediaQueryListEvent) {
   isNarrowViewport.value = event.matches
-  if (event.matches) ensurePresetSelected()
+  // Don't clobber an unsaved Working Set (New or share URL) by auto-selecting a preset.
+  if (event.matches && !unsaved.value) ensurePresetSelected()
 }
 
 onMounted(() => {
+  const fromShare = tryLoadShareFromLocation()
   narrowMedia = window.matchMedia(NARROW_QUERY)
   isNarrowViewport.value = narrowMedia.matches
-  if (narrowMedia.matches) ensurePresetSelected()
+  if (narrowMedia.matches && !fromShare) ensurePresetSelected()
   narrowMedia.addEventListener('change', onNarrowChange)
+  window.addEventListener('hashchange', onHashChange)
 })
 
 onUnmounted(() => {
   narrowMedia?.removeEventListener('change', onNarrowChange)
+  window.removeEventListener('hashchange', onHashChange)
 })
 </script>
 
@@ -126,6 +156,9 @@ onUnmounted(() => {
       @update:knob="updateKnob"
       @update:catalog-metadata="updateCatalogMetadata"
       @save="savePreset"
+      @copy-text="copyText"
+      @copy-json="copyJson"
+      @copy-share="copyShareLink"
     />
   </div>
 
@@ -159,6 +192,9 @@ onUnmounted(() => {
           @update:knob="updateKnob"
           @update:catalog-metadata="updateCatalogMetadata"
           @save="savePreset"
+          @copy-text="copyText"
+          @copy-json="copyJson"
+          @copy-share="copyShareLink"
         />
       </div>
       <KnobWhyPanel class="lg:sticky lg:top-6" :whys="whys" :working-set="workingSet" />
