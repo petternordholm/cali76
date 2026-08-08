@@ -13,9 +13,15 @@ describe('knobWhysForPreset', () => {
     }
   })
 
-  it('returns the Jamerson DRY why copy as authored', () => {
+  it('keeps DRY why copy aligned with dry-blend clock positions', () => {
     expect(knobWhysForPreset('factory-jamerson-motown-classic')?.dry).toBe(
-      'Mostly wet for vintage warmth — just a little dry so the note still breathes.',
+      'Near-unity parallel dry — Motown warmth from the FET with natural note dynamics still in the mix.',
+    )
+    expect(knobWhysForPreset('factory-jaco-bridge-pickup-growl')?.dry).toBe(
+      'A solid parallel-dry blend so bridge growl stays articulate, not mushy.',
+    )
+    expect(knobWhysForPreset('factory-reggae-dub-deep-sub')?.dry).toBe(
+      'Dry-leaning past noon — sustain from the compressor, enough dry so the sub note stays present.',
     )
   })
 

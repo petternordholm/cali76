@@ -35,7 +35,7 @@ export const FACTORY_KNOB_WHYS: Record<string, KnobWhyMap> = {
     hpf: 'Max HPF — lows breathe while pick/slap attack triggers compression.',
   },
   'factory-jamerson-motown-classic': {
-    dry: 'Mostly wet for vintage warmth — just a little dry so the note still breathes.',
+    dry: 'Near-unity parallel dry — Motown warmth from the FET with natural note dynamics still in the mix.',
     out: 'Noon makeup keeps the compressed tone at a natural stage level.',
     inKnob: 'A gentle kiss of drive so the FET works without choking Motown dynamics.',
     ratio: 'Mild ratio for musical leveling, not brickwall squash.',
@@ -51,7 +51,7 @@ export const FACTORY_KNOB_WHYS: Record<string, KnobWhyMap> = {
     hpf: 'Higher HPF so low thumps don’t over-trigger; mids drive the compression.',
   },
   'factory-jaco-bridge-pickup-growl': {
-    dry: 'Mostly wet with a touch of dry so bridge growl stays articulate, not mushy.',
+    dry: 'A solid parallel-dry blend so bridge growl stays articulate, not mushy.',
     out: 'Unity-ish out — the growl comes from the pickup and ratio, not makeup gain.',
     inKnob: 'Enough IN to wake the FET on fingerstyle peaks without flattening touch.',
     ratio: 'Balanced noon ratio — control the growl without killing dynamics.',
@@ -67,7 +67,7 @@ export const FACTORY_KNOB_WHYS: Record<string, KnobWhyMap> = {
     hpf: 'Raised HPF so low-end energy doesn’t pump the driven amp.',
   },
   'factory-reggae-dub-deep-sub': {
-    dry: 'Mostly wet for deep, sustained sub — dry only enough to keep the note from disappearing.',
+    dry: 'Dry-leaning past noon — sustain from the compressor, enough dry so the sub note stays present.',
     out: 'Slightly backed-off OUT so the sub sits under the riddim, not on top.',
     inKnob: 'Moderate IN — enough compression for sustain without choking the fundamental.',
     ratio: 'Gentle ratio for long, musical leveling of dub bass notes.',
