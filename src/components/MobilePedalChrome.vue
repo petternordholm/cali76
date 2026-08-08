@@ -30,6 +30,9 @@ const emit = defineEmits<{
   'update:knob': [knob: keyof KnobSettings, value: ClockPosition]
   'update:catalog-metadata': [metadata: CatalogMetadata]
   save: []
+  'copy-text': []
+  'copy-json': []
+  'copy-share': []
 }>()
 
 const selectedIndex = computed(() => selectedPresetIndex(props.presets, props.selectedId))
@@ -55,7 +58,7 @@ function step(delta: number) {
 
 <template>
   <div
-    class="mx-auto flex min-h-[100dvh] w-full flex-col px-3 pb-[calc(9.5rem+env(safe-area-inset-bottom))] pt-2"
+    class="mx-auto flex min-h-[100dvh] w-full flex-col px-3 pb-[calc(12.5rem+env(safe-area-inset-bottom))] pt-2"
   >
     <div class="min-h-0 flex-1 overflow-y-auto">
       <Faceplate
@@ -92,7 +95,7 @@ function step(delta: number) {
           </button>
           <div class="min-w-0 flex-1 text-center">
             <template v-if="isNewWorkingSet">
-              <label class="sr-only" for="mobile-preset-name">New preset name</label>
+              <label class="sr-only" for="mobile-preset-name">Working Set name</label>
               <input
                 id="mobile-preset-name"
                 type="text"
@@ -102,7 +105,7 @@ function step(delta: number) {
                 @input="emit('update:name', ($event.target as HTMLInputElement).value)"
               />
               <p class="mt-0.5 text-[0.65rem] uppercase tracking-wider text-amber-200/90">
-                New · unsaved
+                Unsaved
               </p>
             </template>
             <template v-else>
@@ -150,6 +153,29 @@ function step(delta: number) {
             @click="emit('save')"
           >
             Save
+          </button>
+        </div>
+        <div class="mt-2 grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            class="rounded-lg border border-white/15 bg-white/5 px-2 py-2 text-xs font-semibold text-[#c8ccd2] transition active:bg-white/10"
+            @click="emit('copy-text')"
+          >
+            Copy text
+          </button>
+          <button
+            type="button"
+            class="rounded-lg border border-white/15 bg-white/5 px-2 py-2 text-xs font-semibold text-[#c8ccd2] transition active:bg-white/10"
+            @click="emit('copy-json')"
+          >
+            Copy JSON
+          </button>
+          <button
+            type="button"
+            class="rounded-lg border border-white/15 bg-white/5 px-2 py-2 text-xs font-semibold text-[#c8ccd2] transition active:bg-white/10"
+            @click="emit('copy-share')"
+          >
+            Copy link
           </button>
         </div>
       </div>

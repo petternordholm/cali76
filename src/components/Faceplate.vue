@@ -35,6 +35,9 @@ const emit = defineEmits<{
   'update:knob': [knob: keyof KnobSettings, value: ClockPosition]
   'update:catalog-metadata': [metadata: CatalogMetadata]
   save: []
+  'copy-text': []
+  'copy-json': []
+  'copy-share': []
 }>()
 
 function emitMetadata(
@@ -117,6 +120,29 @@ const meterMarks = [
       >
         Save Preset
       </button>
+      <div class="grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          class="rounded-md border border-white/15 bg-white/5 px-2 py-1.5 text-xs font-semibold text-[#c8ccd2] transition hover:bg-white/10"
+          @click="emit('copy-text')"
+        >
+          Copy text
+        </button>
+        <button
+          type="button"
+          class="rounded-md border border-white/15 bg-white/5 px-2 py-1.5 text-xs font-semibold text-[#c8ccd2] transition hover:bg-white/10"
+          @click="emit('copy-json')"
+        >
+          Copy JSON
+        </button>
+        <button
+          type="button"
+          class="rounded-md border border-white/15 bg-white/5 px-2 py-1.5 text-xs font-semibold text-[#c8ccd2] transition hover:bg-white/10"
+          @click="emit('copy-share')"
+        >
+          Copy link
+        </button>
+      </div>
       <details class="rounded-md border border-white/10 bg-white/5 px-3 py-2">
         <summary
           class="cursor-pointer text-xs font-semibold uppercase tracking-wider text-[#9aa0a8]"

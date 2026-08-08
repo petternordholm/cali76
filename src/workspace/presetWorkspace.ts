@@ -5,8 +5,18 @@ import type {
   KnobSettings,
   WorkingSet,
 } from '@/domain/types'
+import { isValidClockPosition } from '@/domain/clockPosition'
 import type { PersistencePort } from './persistencePort'
 import { FACTORY_PRESETS } from './factoryPresets'
+
+const KNOB_KEYS = [
+  'dry',
+  'out',
+  'inKnob',
+  'ratio',
+  'attRel',
+  'hpf',
+] as const satisfies ReadonlyArray<keyof KnobSettings>
 
 const DEFAULT_WORKING_SET: WorkingSet = {
   name: '',
@@ -94,6 +104,10 @@ export interface PresetWorkspace {
   saveWorkingSet(): string
   duplicatePreset(id: string): string
   deletePreset(id: string): void
+  copyAsText(): string
+  copyAsJson(): string
+  encodeSharePayload(): string
+  loadSharePayload(payload: string): boolean
 }
 
 export function createPresetWorkspace(port: PersistencePort = NO_OP_PORT): PresetWorkspace {
@@ -281,6 +295,58 @@ export function createPresetWorkspace(port: PersistencePort = NO_OP_PORT): Prese
         loadedMetadataBaseline = null
       }
       persistUserPresets()
+    },
+
+    copyAsText() {
+      const { name, settings } = workingSet
+      return [
+        name,
+        `DRY ${settings.dry}`,
+        `OUT ${settings.out}`,
+        `IN ${settings.inKnob}`,
+        `RATIO ${settings.ratio}`,
+        `ATT/REL ${settings.attRel}`,
+        `HPF ${settings.hpf}`,
+      ].join('\n')
+    },
+
+    copyAsJson() {
+      return JSON.stringify({
+        name: workingSet.name,
+        settings: cloneSettings(workingSet.settings),
+      })
+    },
+
+    encodeSharePayload() {
+      const params = new URLSearchParams()
+      params.set('name', workingSet.name)
+      for (const key of KNOB_KEYS) {
+        params.set(key, workingSet.settings[key])
+      }
+      return params.toString()
+    },
+
+    loadSharePayload(payload: string) {
+      const params = new URLSearchParams(payload)
+      const name = params.get('name')
+      if (name === null) return false
+
+      const settings: Partial<KnobSettings> = {}
+      for (const key of KNOB_KEYS) {
+        const value = params.get(key)
+        if (value === null || !isValidClockPosition(value)) return false
+        settings[key] = value
+      }
+
+      workingSet = {
+        name,
+        settings: settings as KnobSettings,
+      }
+      catalogMetadata = {}
+      loadedBaseline = null
+      loadedMetadataBaseline = null
+      loadedUserPresetId = null
+      return true
     },
   }
 }
